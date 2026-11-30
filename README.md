@@ -4,8 +4,6 @@
 
 📖 **Docs & live demos:** https://tazaq.github.io/manga-ui/
 
-> **Inspired by [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx)** by Justin Finkelman ([gallery](https://sakuga-vfx.vercel.app/gallery/), MIT). The original is a set of vanilla Web Components; this is a from-scratch Vue 3 + TypeScript re-implementation of the idea with its own engine, `m-*` naming and code-drawn lettering. All credit for the concept and the look goes to the original.
-
 ## The eleven
 
 | Component | Tag | What happens |
