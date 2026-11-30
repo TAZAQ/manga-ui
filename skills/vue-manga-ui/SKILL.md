@@ -17,7 +17,7 @@ Exact props, `v-model`, events, slots and exposed methods, with a working exampl
 
 ## Wire it in
 
-1. Install: `npm i github:TAZAQ/manga-ui` (or a tarball URL from the GitHub releases). Peer: `vue@^3.5`.
+1. Install: `npm i vue-manga-ui`. Peer: `vue@^3.5`.
 2. Import the CSS once: `import 'vue-manga-ui/style.css'`. Add `import 'vue-manga-ui/font.css'` for the kit's display face *M Udar* (caps only: lowercase renders as capitals); skip it if the project has its own display font.
 3. Register globally (`app.use(MangaUi)` from the default export, then `<m-button>` in templates) or import named components (`import { MButton } from 'vue-manga-ui'`), matching how the project already registers components.
 4. Bind state with `v-model` and give form fields a `name`; the components wrap native controls, so `<form>` submission, labels and keyboard work unchanged.

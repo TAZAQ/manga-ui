@@ -24,11 +24,8 @@
 
 ## Install
 
-Releases are published on GitHub, not npm:
-
 ```sh
-npm i github:TAZAQ/manga-ui
-# or a release tarball: https://github.com/TAZAQ/manga-ui/releases
+npm i vue-manga-ui
 ```
 
 ```ts
@@ -52,6 +49,7 @@ const on = ref(false);
 </template>
 ```
 
+- **Types** target `moduleResolution: "bundler"` (Vite, webpack, Rollup), like most Vue libraries.
 - **Zero runtime dependencies** (`vue@^3.5` is a peer). The whole kit is about 16 KB gzipped (JS 13 KB + CSS 2.5 KB); the optional font is another 16 KB.
 - **Native underneath:** real buttons, inputs and radios — forms, keyboard and screen readers work. `prefers-reduced-motion` turns effects off; state changes stay.
 - **Theming:** override `--m-*` CSS variables on `:root`. A dark set switches on with the `dark` class or `data-theme="dark"` on `<html>`, the class VitePress, VueUse `useDark()`, Tailwind and Nuxt already set.

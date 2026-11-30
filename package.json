@@ -45,15 +45,19 @@
   "bin": {
     "vue-manga-ui-mcp": "mcp/server.js"
   },
-  "engines": {
-    "node": ">=22.18"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=22.18",
+      "onFail": "error"
+    }
   },
   "peerDependencies": {
     "vue": "^3.5.0"
   },
   "scripts": {
     "dev": "vitepress dev docs",
-    "build": "vite build && vue-tsc -p tsconfig.build.json && node scripts/gen-meta.ts --dist",
+    "build": "vite build && vue-tsc -p tsconfig.build.json && node scripts/fix-types.ts && node scripts/gen-meta.ts --dist",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "pretest": "npm run docs:gen",

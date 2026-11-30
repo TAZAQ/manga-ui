@@ -4,13 +4,15 @@ on:
     tags: ['v*']
 permissions:
   contents: write
+  id-token: write # npm trusted publishing (OIDC): no token in the repo, provenance attached by npm
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # no npm cache in release builds (npm's advice for trusted publishing); Node 24 brings npm 11 (>= 11.5.1 for OIDC)
       - uses: actions/setup-node@v4
-        with: { node-version: 24, cache: npm }
+        with: { node-version: 24, registry-url: 'https://registry.npmjs.org' }
       - run: npm ci
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
@@ -19,6 +21,11 @@ jobs:
       - run: npm run check
       - run: scripts/pack-smoke.sh
       - run: npm pack
+      - name: Publish to npm
+        # npm first, then the GitHub release; a re-run after a failed release step skips the published version
+        run: |
+          v="$(node -p 'require("./package.json").version')"
+          if npm view "vue-manga-ui@$v" version >/dev/null 2>&1; then echo "vue-manga-ui@$v is already on npm"; else npm publish; fi
       - name: Create GitHub release
         env: { GH_TOKEN: '${{ github.token }}' }
         # the hand-written notes go first; GitHub's generated changelog link follows them

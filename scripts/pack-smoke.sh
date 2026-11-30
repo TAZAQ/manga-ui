@@ -44,5 +44,7 @@ npx vue-tsc --noEmit
 npx vite build --logLevel warn
 test -f node_modules/vue-manga-ui/dist/meta.json
 ls dist/assets/*.woff >/dev/null # font.css resolved and the font was bundled
+# the published types must not import CSS: a TypeScript setup without Vite's *.css declarations can't resolve it
+if grep -rqE "import ['\"][^'\"]+\.css['\"]" node_modules/vue-manga-ui/dist/types; then echo "dist/types imports CSS"; exit 1; fi
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx --no -p vue-manga-ui vue-manga-ui-mcp | grep -q get_component
 echo "pack smoke: OK ($tgz)"

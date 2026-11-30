@@ -2,10 +2,8 @@
 
 ## Install
 
-The kit is released on GitHub (not npm). Install straight from the repo, or pick a tarball from [the releases](https://github.com/TAZAQ/manga-ui/releases):
-
 ```sh
-npm i github:TAZAQ/manga-ui
+npm i vue-manga-ui
 ```
 
 `vue@^3.5` is the only peer dependency. There are no runtime dependencies.

@@ -49,7 +49,7 @@ const tools = {
     run: () =>
       [
         `# vue-manga-ui ${meta.version}`,
-        'Install: npm i github:TAZAQ/manga-ui (or a release tarball from https://github.com/TAZAQ/manga-ui/releases)',
+        'Install: npm i vue-manga-ui',
         "Register all: import MangaUi from 'vue-manga-ui'; import 'vue-manga-ui/style.css'; app.use(MangaUi) — then <m-button> etc.",
         "Or per component: import { MButton } from 'vue-manga-ui' (still import the CSS once).",
         "Font (optional): import 'vue-manga-ui/font.css' for M Udar, the kit's caps display face (Latin + Cyrillic).",

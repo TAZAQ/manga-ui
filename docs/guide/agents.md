@@ -17,7 +17,7 @@ Zero dependencies, stdio. Tools: `list_components`, `get_component { name }` (ac
 Claude Code:
 
 ```sh
-claude mcp add vue-manga-ui -- npx -y -p github:TAZAQ/manga-ui vue-manga-ui-mcp
+claude mcp add vue-manga-ui -- npx -y -p vue-manga-ui vue-manga-ui-mcp
 ```
 
 Any MCP client (`.mcp.json` / `mcp.json`):
