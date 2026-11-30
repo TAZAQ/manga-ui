@@ -4,7 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 /** Talk to the real MCP server over stdio, the way an agent host does. */
 async function session(requests: object[]): Promise<{ id: number; result?: Record<string, unknown>; error?: { code: number } }[]> {
-  const p = spawn(process.execPath, [new URL('../mcp/server.js', import.meta.url).pathname]);
+  // the meta `npm test` just generated (pretest), not a dist/ left over from an older build
+  const meta = new URL('../docs/public/meta.json', import.meta.url).pathname;
+  const p = spawn(process.execPath, [new URL('../mcp/server.js', import.meta.url).pathname], { env: { ...process.env, MANGA_VFX_META: meta } });
   let out = '';
   p.stdout.on('data', (d: Buffer) => (out += d.toString()));
   p.stdin.end(requests.map((r) => JSON.stringify({ jsonrpc: '2.0', ...r })).join('\n') + '\nnot json\n');
@@ -36,6 +38,10 @@ describe('MCP server', () => {
     expect(text(4)).toContain('modelValue');
     expect(text(4)).toContain('v-model');
     expect(text(5)).toContain('--m-acc');
+    // every token with its default and its dark value; nothing leaks in from comments in tokens.css
+    expect(text(5)).toContain('- --m-card: #ffffff (dark: #261b4d)');
+    expect(text(5)).toContain('- --m-fx-ink: #1d1a4a\\n');
+    expect(text(5)).not.toContain('*/');
     expect(text(6)).toContain('Unknown component');
     expect(res.find((r) => r.id === 7)?.error?.code).toBe(-32602);
     expect(res.find((r) => r.id === 8)?.error?.code).toBe(-32601);

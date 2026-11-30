@@ -9,7 +9,8 @@ export default defineConfig({
   base: '/manga-vfx-ui-kit/',
   title: 'Manga VFX UI',
   description: 'Vue 3 controls that react like anime: springs, impact bursts and manga sound-effect lettering.',
-  appearance: 'dark',
+  // follows the system until the reader flips the switch in the nav; their choice is remembered
+  appearance: true,
   cleanUrls: true,
   lastUpdated: true,
   head: [

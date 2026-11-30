@@ -7,7 +7,7 @@ import { createInterface } from 'node:readline';
 
 /** @typedef {{ name: string, type: string, description: string, default?: string, required?: boolean }} Item */
 /** @typedef {{ name: string, tag: string, slug: string, description: string, props: Item[], events: Item[], slots: Item[], exposed: Item[], demo: string }} Component */
-/** @typedef {{ name: string, version: string, site: string, tokens: { name: string, value: string }[], components: Component[] }} Meta */
+/** @typedef {{ name: string, version: string, site: string, tokens: { name: string, value: string, dark?: string }[], components: Component[] }} Meta */
 
 const candidates = [process.env['MANGA_VFX_META'], new URL('../dist/meta.json', import.meta.url).pathname, new URL('../docs/public/meta.json', import.meta.url).pathname];
 const metaPath = candidates.find((p) => p && existsSync(p));
@@ -52,8 +52,9 @@ const tools = {
         'Install: npm i github:TAZAQ/manga-vfx-ui-kit (or a release tarball from https://github.com/TAZAQ/manga-vfx-ui-kit/releases)',
         "Register all: import MangaVfx from 'manga-vfx-ui'; import 'manga-vfx-ui/style.css'; app.use(MangaVfx) — then <m-button> etc.",
         "Or per component: import { MButton } from 'manga-vfx-ui' (still import the CSS once).",
-        'Theme: set any token on :root; defaults have zero specificity.',
-        ...meta.tokens.map((t) => `- ${t.name}: ${t.value}`),
+        "Font (optional): import 'manga-vfx-ui/font.css' for M Udar, the kit's caps display face (Latin + Cyrillic).",
+        'Theme: set any token on :root; defaults have zero specificity. Dark theme: class "dark" or data-theme="dark" on <html> (or any ancestor) switches to the dark values.',
+        ...meta.tokens.map((t) => `- ${t.name}: ${t.value}${t.dark === undefined ? '' : ` (dark: ${t.dark})`}`),
         'Effects (burst, puff, shards, splash, slash, speedLines, ticks, wobble, sparkle, sfx) are exported for custom elements; they take page coordinates, see at(el).',
       ].join('\n'),
   },

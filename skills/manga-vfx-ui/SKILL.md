@@ -27,7 +27,7 @@ Done when: the project typechecks, each component is bound to real state, and su
 
 ## Theme
 
-Set `--m-*` variables on `:root` (`--m-acc`, `--m-pri`, `--m-ink`, `--m-card`, `--m-fx-line`…; `get_setup` lists all with defaults). Defaults have zero specificity, so no `!important`.
+Set `--m-*` variables on `:root` (`--m-acc`, `--m-pri`, `--m-ink`, `--m-card`, `--m-fx-line`…; `get_setup` lists all with defaults). Defaults have zero specificity, so no `!important`. Dark theme: the class `dark` or `data-theme="dark"` on `<html>` (or an ancestor) switches every token to its dark value; match whatever the app already uses for its own dark mode.
 
 ## Custom effects
 

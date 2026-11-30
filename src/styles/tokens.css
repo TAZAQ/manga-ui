@@ -17,6 +17,22 @@
   --m-fx-fill: #ffffff;
   --m-fx-shade: #b8b3ff;
   --m-fx-line: #5a4fd8;
+  /* lettering ink: stays dark in both themes, like manga ink, and reads on any page through its white edge */
+  --m-fx-ink: #1d1a4a;
+}
+
+/* Dark theme: on .dark (VitePress, VueUse useDark, Tailwind, Nuxt) or [data-theme='dark'], on <html> or any ancestor.
+   Contrast (WCAG): ink/card 13.6, dim/card 7.7, dim/track 5.6, acc/card 6.1. Effects read <html>, so they follow the page's theme. */
+:where(.dark, [data-theme='dark']) {
+  --m-card: #261b4d;
+  --m-ink: #f1edff;
+  --m-dim: #b8b0e8;
+  --m-soft: #5246c8;
+  --m-pri: #8f8df7;
+  --m-on-pri: #14102e;
+  --m-acc: #ff6fb3;
+  --m-track: #3b316f;
+  --m-fx-line: #8076ff;
 }
 
 .m-sr {

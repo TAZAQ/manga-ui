@@ -45,3 +45,25 @@ test('M Udar kerning is applied by the browser', async ({ page }) => {
   });
   expect(width.on).toBeLessThan(width.off - 20);
 });
+
+test.describe('theme', () => {
+  test('follows the system while the reader has not chosen', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('guide/font');
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+  });
+
+  test("keeps the reader's choice over the system's", async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the switch sits in the collapsed menu on phones');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('guide/font');
+    await expect(page.locator('html')).not.toHaveClass(/dark/);
+    await page.locator('.VPNavBarAppearance .VPSwitchAppearance').click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+  });
+});

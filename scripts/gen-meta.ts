@@ -123,7 +123,15 @@ ${apiMarkdown(a)}`,
   );
 }
 
-const tokens = [...readFileSync(`${root}src/styles/tokens.css`, 'utf8').matchAll(/(--m-[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => ({ name, value: value.trim() }));
+// tokens: the light defaults from the :root block, each with its value in the dark block when it changes there
+const tokenCss = readFileSync(`${root}src/styles/tokens.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const block = (selector: RegExp): Map<string, string> =>
+  new Map([...(selector.exec(tokenCss)?.[1] ?? '').matchAll(/(--m-[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [name, value.trim()]));
+const dark = block(/:where\(\.dark[^)]*\)\s*\{([^}]*)\}/);
+const tokens = [...block(/:where\(:root\)\s*\{([^}]*)\}/)].map(([name, value]) => {
+  const night = dark.get(name);
+  return night === undefined ? { name, value } : { name, value, dark: night };
+});
 const meta = { name: 'manga-vfx-ui', version: pkg.version, site: SITE, tokens, components: apis };
 const json = JSON.stringify(meta, null, 2);
 writeFileSync(`${root}docs/public/meta.json`, json);

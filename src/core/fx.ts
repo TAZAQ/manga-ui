@@ -49,7 +49,7 @@ export function palette(): Palette {
     shade: v('--m-fx-shade', '#b8b3ff'),
     line: v('--m-fx-line', '#5a4fd8'),
     accent: v('--m-acc', '#ff5fa8'),
-    ink: v('--m-ink', '#1d1a4a'),
+    ink: v('--m-fx-ink', '#1d1a4a'),
   };
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { advance, clock, later, sleep, wake } from '../src/core/clock.ts';
-import { burst, liveEffects, puff, shards, slash, sparkle, speedLines, splash, ticks, wobble } from '../src/core/fx.ts';
+import { burst, liveEffects, palette, puff, shards, slash, sparkle, speedLines, splash, ticks, wobble } from '../src/core/fx.ts';
 import { clamp, easeBack, easeIn, easeOut, lerp, rnd, setSeed } from '../src/core/math.ts';
 import { paintWord, sfx } from '../src/core/sfx.ts';
 import { Spring } from '../src/core/spring.ts';
@@ -86,6 +86,18 @@ describe('math', () => {
 });
 
 describe('effects', () => {
+  it('letters in the lettering ink, not the text colour, so a dark theme keeps SFX dark', () => {
+    const root = document.documentElement.style;
+    root.setProperty('--m-ink', '#f1edff');
+    root.setProperty('--m-fx-ink', '#1d1a4a');
+    try {
+      expect(palette().ink).toBe('#1d1a4a');
+    } finally {
+      root.removeProperty('--m-ink');
+      root.removeProperty('--m-fx-ink');
+    }
+  });
+
   const all = [
     () => {
       puff(10, 10);

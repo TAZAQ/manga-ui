@@ -183,11 +183,17 @@ html:not(.dark) .vp-doc h1 {
   min-height: 180px;
   border: 4px solid #000;
   border-radius: 3px;
-  color: #1d1a4a;
+  color: var(--m-ink);
   background:
     radial-gradient(circle at 1px 1px, rgb(29 26 74 / 9%) 1px, transparent 1.4px) 0 0 / 7px 7px,
     #fff;
   box-shadow: 8px 8px 0 var(--jj-violet), 8px 8px 0 4px #000;
+}
+/* at night the panel is night paper, and the kit's own dark tokens (on html.dark) take over inside it */
+.dark .m-stage {
+  background:
+    radial-gradient(circle at 1px 1px, rgb(255 204 26 / 8%) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    #1b1036;
 }
 .m-stage p {
   margin: 0;
@@ -242,6 +248,14 @@ html:not(.dark) .vp-doc h1 {
   background: #f7f5fc;
   color: #121016;
   font: italic 800 clamp(28px, 6vw, 52px) / 1.2 var(--jj-display);
+}
+.dark .m-specimen {
+  border-color: #000;
+  background:
+    radial-gradient(circle at 1px 1px, rgb(255 204 26 / 7%) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    #1b1036;
+  color: #f6eefe;
+  box-shadow: 6px 6px 0 var(--jj-violet);
 }
 .m-specimen p { margin: 0 0 10px; line-height: inherit; }
 .m-specimen p:last-child { margin-bottom: 0; }

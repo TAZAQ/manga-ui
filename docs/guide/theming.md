@@ -24,5 +24,31 @@ Every colour and size is a CSS variable with the `--m-` prefix. Defaults are dec
 | `--m-sh` | `6px 7px 0 var(--m-soft)` | shadow |
 | `--m-font` / `--m-font-display` | system stack / `"M Udar"`, then system | body / display type ([M Udar](/guide/font) needs `manga-vfx-ui/font.css`) |
 | `--m-fx-fill` / `--m-fx-shade` / `--m-fx-line` | white / lavender / violet | two-tone effects on the canvas |
+| `--m-fx-ink` | `#1d1a4a` | sound-effect lettering; stays dark in the dark theme, like manga ink |
 
-Effects read `--m-fx-*`, `--m-acc` and `--m-ink` from `<html>` at the moment they start, so a theme switch applies to the next effect.
+Effects read `--m-fx-*` and `--m-acc` from `<html>` at the moment they start, so a theme switch applies to the next effect.
+
+## Dark theme
+
+The kit ships a dark set of the same variables. It turns on under the class `dark` or `data-theme="dark"`, on `<html>` or on any ancestor of the components:
+
+```html
+<html class="dark">
+```
+
+That is the class VitePress, VueUse `useDark()`, Tailwind and Nuxt Color Mode already put on `<html>`, so in those apps the kit follows the app's theme with no setup. To follow the system until the user picks a theme, VueUse does it in one line:
+
+```ts
+import { useDark } from '@vueuse/core';
+const isDark = useDark(); // system preference, then whatever the user toggles; remembered
+```
+
+The dark values pass WCAG AA for text: ink on card 13.6:1, dimmed text on card 7.7:1 and on tracks 5.6:1. Override them the same way as the light ones, under your dark selector:
+
+```css
+.dark {
+  --m-acc: #3ee0c4;
+}
+```
+
+Effects read `<html>`, so on a page whose `<html>` is light, a dark section still gets light-theme effect colours.

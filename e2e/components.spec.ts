@@ -27,6 +27,21 @@ test.describe('every component page', () => {
   }
 });
 
+test.describe('every component page, dark theme', () => {
+  test.use({ colorScheme: 'dark' });
+  for (const slug of SLUGS) {
+    test(`${slug}: dark tokens pass a11y and look right @visual-dark`, async ({ page }) => {
+      await openComponent(page, slug);
+      await expect(page.locator('html')).toHaveClass(/dark/);
+      // the kit switched to its dark tokens, not just the docs around it
+      expect(await page.locator('.m-control').first().evaluate((el) => getComputedStyle(el).getPropertyValue('--m-card').trim())).toBe('#261b4d');
+      const a11y = await new AxeBuilder({ page }).include('.m-stage').analyze();
+      expect(a11y.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      if (DOCKER) await expect(page.locator('.m-stage')).toHaveScreenshot(`${slug}-dark.png`);
+    });
+  }
+});
+
 test('button: a click throws an impact on a canvas that ignores the pointer', async ({ page }) => {
   await openComponent(page, 'button');
   await page.getByRole('button', { name: 'Confirm' }).click();
