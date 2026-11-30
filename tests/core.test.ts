@@ -154,12 +154,12 @@ describe('effects', () => {
     const load = vi.fn(() => Promise.resolve([]));
     Object.defineProperty(document, 'fonts', { configurable: true, value: { check: () => ready, load } });
     try {
-      const early = paintWord('БАЦ!', 'solid', '#000');
+      const early = paintWord('БАХ!', 'solid', '#000');
       expect(load).toHaveBeenCalled();
       ready = true;
-      const late = paintWord('БАЦ!', 'solid', '#000');
+      const late = paintWord('БАХ!', 'solid', '#000');
       expect(late).not.toBe(early);
-      expect(paintWord('БАЦ!', 'solid', '#000')).toBe(late);
+      expect(paintWord('БАХ!', 'solid', '#000')).toBe(late);
     } finally {
       Reflect.deleteProperty(document, 'fonts');
     }

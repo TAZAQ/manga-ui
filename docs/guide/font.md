@@ -9,7 +9,7 @@ import 'manga-vfx-ui/font.css'; // 10 KB WOFF, loaded only when text on the page
 `--m-font-display` lists it first, so buttons, tabs, toasts and tooltips switch to it as soon as the stylesheet is imported. Canvas lettering (`sfx()`) uses it for Latin and Cyrillic words.
 
 <div class="m-specimen">
-  <p class="m-specimen-hero">ДОН! БАЦ! BOOM!</p>
+  <p class="m-specimen-hero">БАХ! ХРЯСЬ! WHAM!</p>
   <p>АБВГДЕЁЖЗИЙКЛМН<br>ОПРСТУФХЦЧШЩЪЫЬЭЮЯ</p>
   <p>ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ</p>
   <p>0123456789</p>
