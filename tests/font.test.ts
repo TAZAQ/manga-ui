@@ -28,7 +28,7 @@ describe('M Udar font', () => {
   });
 
   it('draws every Russian and English capital, digit and the punctuation SFX need', () => {
-    const want = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.,:;…-–—\'"«»„“”()/+=%№*';
+    const want = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.,:;…-–—\'"«»„“”()/+=%№*#@&';
     const missing = Array.from(want).filter((ch) => {
       const g = font.charToGlyph(ch);
       return g.index === 0 || g.path.commands.length === 0;
@@ -48,6 +48,12 @@ describe('M Udar font', () => {
       expect(box.y2, ch).toBeLessThanOrEqual(font.ascender);
       expect(box.y1, ch).toBeGreaterThanOrEqual(font.descender);
     }
+  });
+
+  it('kerns from the outlines: open shapes tuck in, straight stems stay put', () => {
+    const k = (pair: string): number => font.getKerningValue(font.charToGlyph(pair.charAt(0)), font.charToGlyph(pair.charAt(1)));
+    for (const pair of ['ТА', 'ГА', 'AV', 'LT', 'Г.', 'УА']) expect(k(pair), pair).toBeLessThan(-60);
+    for (const pair of ['НН', 'ОО', 'НО', 'ИП']) expect(k(pair), pair).toBe(0);
   });
 
   it('claims exactly the characters it draws in unicode-range', () => {

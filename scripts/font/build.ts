@@ -2,6 +2,7 @@ import { deflateSync } from 'node:zlib';
 import { EndType, FillRule, JoinType, inflatePathsD, unionD, type PathD, type PathsD } from 'clipper2-ts';
 import { Font, Glyph, Path } from 'opentype.js/dist/opentype.mjs';
 import { ALIASES, DOT, GLYPHS, W, type Pt, type Skeleton } from './glyphs.ts';
+import { autoKern, gposTable, type Shape } from './kern.ts';
 
 export const FAMILY = 'M Udar';
 export const FILE = 'm-udar.woff';
@@ -52,12 +53,14 @@ export function charMap(): Map<string, string> {
   return map;
 }
 
-function glyphPath(paths: PathsD, dx: number): Path {
+/** Place the contours in the advance and slant them: these are the final outlines, in font units. */
+const place = (paths: PathsD, dx: number): Shape['contours'] =>
+  paths.map((c) => c.map((pt) => ({ x: Math.round(pt.x + dx + pt.y * SLANT), y: Math.round(pt.y) })));
+
+function glyphPath(contours: Shape['contours']): Path {
   const p = new Path();
-  for (const c of paths) {
-    c.forEach((pt, i) => {
-      const x = Math.round(pt.x + dx + pt.y * SLANT);
-      const y = Math.round(pt.y);
+  for (const c of contours) {
+    c.forEach(({ x, y }, i) => {
       if (i === 0) p.moveTo(x, y);
       else p.lineTo(x, y);
     });
@@ -76,19 +79,56 @@ const sum32 = (v: DataView, from: number, length: number): number => {
   return s;
 };
 
-/** opentype.js stamps head.modified with the build time; set it to head.created and redo the checksums, so a rebuild is byte-identical. */
-export function pinModified(otf: Uint8Array): Uint8Array {
+/**
+ * Rewrite the sfnt with extra tables (opentype.js cannot write kerning) and a pinned head.modified
+ * (opentype.js stamps the build time; it becomes head.created, so a rebuild is byte-identical). Checksums redone.
+ */
+export function assemble(otf: Uint8Array, extra: ReadonlyMap<string, Uint8Array>): Uint8Array {
   const v = new DataView(otf.buffer, otf.byteOffset, otf.byteLength);
+  const tables = new Map<string, Uint8Array>();
   for (let i = 0; i < v.getUint16(4); i++) {
     const rec = 12 + i * 16;
-    if (v.getUint32(rec) !== 0x68656164) continue; // 'head'
     const at = v.getUint32(rec + 8);
-    otf.copyWithin(at + 28, at + 20, at + 28); // modified ← created
-    v.setUint32(at + 8, 0); // checkSumAdjustment is left out of every sum
-    v.setUint32(rec + 4, sum32(v, at, v.getUint32(rec + 12)));
-    v.setUint32(at + 8, (0xb1b0afba - sum32(v, 0, otf.byteLength)) >>> 0);
+    tables.set(String.fromCharCode(...otf.subarray(rec, rec + 4)), otf.slice(at, at + v.getUint32(rec + 12)));
   }
-  return otf;
+  for (const [tag, data] of extra) tables.set(tag, data);
+  const head = tables.get('head');
+  if (head) {
+    head.copyWithin(28, 20, 28); // modified ← created
+    new DataView(head.buffer).setUint32(8, 0); // checkSumAdjustment is left out of every sum
+  }
+
+  const tags = [...tables.keys()].sort();
+  const n = tags.length;
+  const pad4 = (x: number): number => (x + 3) & ~3;
+  let size = 12 + n * 16;
+  const at = tags.map((t) => {
+    const a = size;
+    size = pad4(size + (tables.get(t)?.length ?? 0));
+    return a;
+  });
+  const out = new Uint8Array(size);
+  const o = new DataView(out.buffer);
+  const pow = 2 ** Math.floor(Math.log2(n));
+  o.setUint32(0, v.getUint32(0));
+  o.setUint16(4, n);
+  o.setUint16(6, pow * 16);
+  o.setUint16(8, Math.log2(pow));
+  o.setUint16(10, n * 16 - pow * 16);
+  let headAt = -1;
+  tags.forEach((tag, i) => {
+    const data = tables.get(tag) ?? new Uint8Array();
+    const off = at[i] ?? 0;
+    const rec = 12 + i * 16;
+    for (let c = 0; c < 4; c++) o.setUint8(rec + c, tag.charCodeAt(c));
+    out.set(data, off);
+    o.setUint32(rec + 4, sum32(o, off, data.length));
+    o.setUint32(rec + 8, off);
+    o.setUint32(rec + 12, data.length);
+    if (tag === 'head') headAt = off;
+  });
+  if (headAt >= 0) o.setUint32(headAt + 8, (0xb1b0afba - sum32(o, 0, size)) >>> 0);
+  return out;
 }
 
 /** Wrap an OpenType font in WOFF 1.0: each table zlib-compressed, same data. */
@@ -157,19 +197,22 @@ export function buildFont(): { woff: Uint8Array; css: string } {
     new Glyph({ name: '.notdef', advanceWidth: 600, path: new Path() }),
     new Glyph({ name: 'space', unicode: 32, unicodes: codes.get(' ') ?? [32], advanceWidth: SPACE, path: new Path() }),
   ];
+  const shapes: Shape[] = [];
   for (const [key, sk] of Object.entries(GLYPHS)) {
     const paths = outline(sk);
     const xs = paths.flat().map((p) => p.x);
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
     const unicodes = codes.get(key) ?? [];
+    const shape: Shape = { gid: glyphs.length, advance: Math.round(maxX - minX + TRACK), contours: place(paths, TRACK / 2 - minX) };
+    shapes.push(shape);
     glyphs.push(
       new Glyph({
         name: `uni${(key.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`,
         unicode: unicodes[0] ?? 0,
         unicodes,
-        advanceWidth: Math.round(maxX - minX + TRACK),
-        path: glyphPath(paths, TRACK / 2 - minX),
+        advanceWidth: shape.advance,
+        path: glyphPath(shape.contours),
       }),
     );
   }
@@ -186,7 +229,9 @@ export function buildFont(): { woff: Uint8Array; css: string } {
     description: 'Caps-only slanted display face of manga-vfx-ui: Latin and Cyrillic, lowercase draws capitals.',
     version: '1.0',
   });
-  const woff = toWoff(pinModified(new Uint8Array(font.toArrayBuffer())));
+  // two straight stems side by side set the density every other pair is pulled to
+  const gpos = gposTable(autoKern(shapes, TRACK));
+  const woff = toWoff(assemble(new Uint8Array(font.toArrayBuffer()), new Map([['GPOS', gpos]])));
 
   const css = `/* Generated by scripts/build-font.ts from scripts/font/glyphs.ts. Edit the skeletons, not this file. */
 /* Declared italic and 100-900 so the kit's "italic 800" display token uses it as drawn: no synthetic slant or bold. */

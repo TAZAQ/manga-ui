@@ -3,7 +3,7 @@
 *M Udar* (Russian for "a hit") is the kit's own display face: heavy, slanted 12°, square ends, sharp corners. It covers Latin and Cyrillic capitals, digits and the punctuation sound effects need. The kit draws it from stroke skeletons, so every letter shares one stroke width and one angle.
 
 ```ts
-import 'manga-vfx-ui/font.css'; // 10 KB WOFF, loaded only when text on the page needs it
+import 'manga-vfx-ui/font.css'; // 16 KB WOFF, loaded only when text on the page needs it
 ```
 
 `--m-font-display` lists it first, so buttons, tabs, toasts and tooltips switch to it as soon as the stylesheet is imported. Canvas lettering (`sfx()`) uses it for Latin and Cyrillic words.
@@ -13,7 +13,7 @@ import 'manga-vfx-ui/font.css'; // 10 KB WOFF, loaded only when text on the page
   <p>АБВГДЕЁЖЗИЙКЛМН<br>ОПРСТУФХЦЧШЩЪЫЬЭЮЯ</p>
   <p>ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ</p>
   <p>0123456789</p>
-  <p>! ? . , : ; … - – — ' " « » „ “ ” ( ) / + = % № *</p>
+  <p>! ? . , : ; … - – — ' " « » „ “ ” ( ) / + = % № * # @ &amp;</p>
 </div>
 
 ## Sizes
@@ -35,12 +35,12 @@ import 'manga-vfx-ui/font.css'; // 10 KB WOFF, loaded only when text on the page
 
 - **Capitals only.** Lowercase input draws capitals, so `Save` and `SAVE` look the same.
 - **Ask for `italic`.** The face is declared italic with weights 100–900. `font-style: italic` and any weight use it exactly as drawn. Without `italic` the browser still picks it, because it is the only face.
-- **Other scripts fall through.** `unicode-range` lists exactly the drawn characters. Kana, `#`, `@`, `&` and accented Latin come from the next font in the stack.
+- **Other scripts fall through.** `unicode-range` lists exactly the drawn characters. Kana, accented Latin and the rarer ASCII symbols come from the next font in the stack.
+- **Kerned.** Pairs like `ТА`, `AV` or `Г.` tuck in; the pairs are measured from the outlines when the font is built.
 
 ## Limits
 
-- No kerning yet: pairs like `ГА` or `TA` keep their normal spacing.
-- Latin accents (é, ü) and Ukrainian Ї, Є are not drawn yet. Ukrainian `І` is drawn.
+- Latin accents (é, ü), Ukrainian Ї and Є, and the symbols `$`, `<`, `>`, `_`, `^`, `~`, `|`, backslash, backtick, square brackets and braces are not drawn yet. Ukrainian `І` is drawn.
 
 ## Changing a letter
 

@@ -39,7 +39,7 @@ import 'manga-vfx-ui/style.css';
 
 ## Font (optional)
 
-The kit's display type (buttons, tabs, toasts, lettering) is drawn in **M Udar**, the kit's own slanted caps face for Latin and Cyrillic. It ships as a separate 10 KB stylesheet, so pages that skip it keep the system fonts:
+The kit's display type (buttons, tabs, toasts, lettering) is drawn in **M Udar**, the kit's own slanted caps face for Latin and Cyrillic. It ships as a separate stylesheet with a 16 KB font, so pages that skip it keep the system fonts:
 
 ```ts
 import 'manga-vfx-ui/font.css';

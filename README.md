@@ -36,7 +36,7 @@ npm i github:TAZAQ/manga-vfx-ui-kit
 import { createApp } from 'vue';
 import MangaVfx from 'manga-vfx-ui';
 import 'manga-vfx-ui/style.css';
-import 'manga-vfx-ui/font.css'; // optional: M Udar, the kit's own caps face (Latin + Cyrillic, 10 KB)
+import 'manga-vfx-ui/font.css'; // optional: M Udar, the kit's own caps face (Latin + Cyrillic, 16 KB)
 
 createApp(App).use(MangaVfx).mount('#app'); // <m-button>, <m-toggle> … everywhere
 ```
