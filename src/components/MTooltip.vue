@@ -4,10 +4,10 @@
  * Opens on hover, focus and tap; Escape closes it. The hint is linked with `aria-describedby`.
  */
 import { ref, useId } from 'vue';
-import { useFrame } from '../core/composables.ts';
-import { at, puff } from '../core/fx.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { useFrame } from '../core/composables';
+import { at, puff } from '../core/fx';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MTooltip' });
 

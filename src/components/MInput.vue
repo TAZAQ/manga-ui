@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /** A text field that kicks up a puff of dust from the caret on every key. Extra attributes go to the native input. */
 import { ref } from 'vue';
-import { at, puff } from '../core/fx.ts';
-import { rnd } from '../core/math.ts';
+import { at, puff } from '../core/fx';
+import { rnd } from '../core/math';
 
 defineOptions({ name: 'MInput', inheritAttrs: false });
 

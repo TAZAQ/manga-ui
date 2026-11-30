@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
-import MangaVfx, { components, liveEffects, MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
+import MangaVfx, { liveEffects, MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
 /** Step the clock, then let Vue flush the re-render. */
@@ -17,8 +17,8 @@ describe('plugin', () => {
   it('registers every component under its M* name', () => {
     const app = createApp({ render: () => null });
     app.use(MangaVfx);
-    for (const name of Object.keys(components)) expect(app.component(name), name).toBeTruthy();
-    expect(Object.keys(components)).toHaveLength(11);
+    const names = ['MButton', 'MCheckbox', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
+    for (const name of names) expect(app.component(name), name).toBeTruthy();
   });
 });
 
@@ -103,6 +103,7 @@ describe('value controls', () => {
   it('MSlider maps the value onto the rail and slashes on release', async () => {
     const w = mount(MSlider, { ...attach, props: { min: 0, max: 200, unit: '%', label: 'Vol', modelValue: 50, 'onUpdate:modelValue': (v: number) => w.setProps({ modelValue: v }) } });
     expect(w.get('output').text()).toBe('50%');
+    expect(w.get('input').attributes('aria-label')).toBe('Vol');
     await w.get('input').setValue('150');
     expect(w.props('modelValue')).toBe(150);
     await run(2);
@@ -151,6 +152,7 @@ describe('MTabs', () => {
     expect(w.get('[role=tabpanel]').text()).toBe('Panel One');
     await w.get('[role=tablist]').trigger('keydown', { key: 'ArrowLeft' });
     expect(tabs()[2]).toBe('true/0');
+    expect(document.activeElement?.textContent.trim()).toBe('Three');
     await w.get('[role=tablist]').trigger('keydown', { key: 'Home' });
     await w.get('[role=tablist]').trigger('keydown', { key: 'ArrowRight' });
     expect(w.get('[role=tabpanel]').text()).toBe('Panel Two');

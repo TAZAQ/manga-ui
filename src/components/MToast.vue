@@ -4,11 +4,12 @@
  * Place it where toasts should appear and call `show('Saved')`. It is a polite live region.
  */
 import { ref } from 'vue';
-import { later } from '../core/clock.ts';
-import { useFrame } from '../core/composables.ts';
-import { at, puff, speedLines, wobble } from '../core/fx.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { later } from '../core/clock';
+import { useFrame } from '../core/composables';
+import { at, puff, speedLines, wobble } from '../core/fx';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
+import type { ToastExpose } from './expose';
 
 defineOptions({ name: 'MToast' });
 
@@ -72,7 +73,7 @@ function hide(): void {
   wakeUp();
 }
 
-defineExpose({ show, hide });
+defineExpose({ show, hide } satisfies ToastExpose);
 </script>
 
 <template>

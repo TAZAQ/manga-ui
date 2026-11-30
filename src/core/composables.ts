@@ -1,7 +1,7 @@
 import { onBeforeUnmount, onMounted, shallowRef, type Ref, type ShallowRef } from 'vue';
-import { sleep, wake } from './clock.ts';
-import { createLayer, removeLayer, type Layer } from './fx.ts';
-import { Spring } from './spring.ts';
+import { sleep, wake } from './clock';
+import { createLayer, removeLayer, type Layer } from './fx';
+import { Spring } from './spring';
 
 /** Run `step` on the shared clock while it returns true. Call the returned function to start it again. */
 export function useFrame(step: (dt: number) => boolean): () => void {

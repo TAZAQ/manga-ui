@@ -4,11 +4,11 @@
  * ドン! and a check. Emits `done` once each time it reaches 1.
  */
 import { computed, ref, watch } from 'vue';
-import { useBackLayer, useFrame } from '../core/composables.ts';
-import { at, burst, puff, shards, sparkle } from '../core/fx.ts';
-import { clamp, rnd } from '../core/math.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { useBackLayer, useFrame } from '../core/composables';
+import { at, burst, puff, shards, sparkle } from '../core/fx';
+import { clamp, rnd } from '../core/math';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MProgress' });
 

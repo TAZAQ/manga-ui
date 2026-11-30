@@ -1,0 +1,51 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vitepress';
+
+// written by scripts/gen-meta.ts (npm run docs:gen), so the sidebar always lists every component
+const meta = JSON.parse(readFileSync(new URL('../public/meta.json', import.meta.url), 'utf8')) as { components: { name: string; slug: string }[] };
+
+export default defineConfig({
+  base: '/manga-vfx-ui-kit/',
+  title: 'Manga VFX UI',
+  description: 'Vue 3 controls that react like anime: springs, impact bursts and manga sound-effect lettering.',
+  appearance: 'dark',
+  cleanUrls: true,
+  lastUpdated: true,
+  head: [
+    ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
+    ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Bangers&family=Dela+Gothic+One&display=swap' }],
+    ['link', { rel: 'icon', href: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💥</text></svg>" }],
+  ],
+  themeConfig: {
+    nav: [
+      { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'Components', link: `/components/${meta.components[0]?.slug ?? 'button'}` },
+      { text: 'Effects', link: '/guide/effects' },
+      { text: 'For agents', link: '/guide/agents' },
+    ],
+    sidebar: [
+      {
+        text: 'Guide',
+        items: [
+          { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'Theming', link: '/guide/theming' },
+          { text: 'Effects engine', link: '/guide/effects' },
+          { text: 'For agents (MCP, skills)', link: '/guide/agents' },
+        ],
+      },
+      { text: 'Components', items: meta.components.map((c) => ({ text: c.name, link: `/components/${c.slug}` })) },
+    ],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/TAZAQ/manga-vfx-ui-kit' }],
+    search: { provider: 'local' },
+    editLink: { pattern: 'https://github.com/TAZAQ/manga-vfx-ui-kit/edit/main/docs/:path' },
+    footer: {
+      message: 'MIT licensed. Inspired by <a href="https://github.com/finktheartist/sakuga-vfx">Sakuga VFX</a> by Justin Finkelman.',
+      copyright: 'ゴゴゴゴ',
+    },
+  },
+  vite: {
+    resolve: { alias: { 'manga-vfx-ui': fileURLToPath(new URL('../../src/index.ts', import.meta.url)) } },
+  },
+});

@@ -4,10 +4,10 @@
  * in dotted letters. A native checkbox underneath keeps forms and keyboard working.
  */
 import { ref, watch } from 'vue';
-import { useFrame } from '../core/composables.ts';
-import { at, shards, slash } from '../core/fx.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { useFrame } from '../core/composables';
+import { at, shards, slash } from '../core/fx';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MCheckbox' });
 

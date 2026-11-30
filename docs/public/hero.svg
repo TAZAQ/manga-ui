@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <g transform="translate(160 160)">
+    <polygon fill="#ff2d95" stroke="#000" stroke-width="5" stroke-linejoin="round" points="0,-150 26,-62 112,-112 64,-30 150,-8 66,20 118,104 34,62 10,150 -18,66 -104,118 -60,30 -150,6 -64,-22 -112,-104 -28,-60"/>
+    <polygon fill="#ffcc1a" stroke="#000" stroke-width="4" stroke-linejoin="round" points="0,-96 18,-40 72,-72 42,-18 96,-4 42,14 76,66 22,40 6,96 -12,42 -66,74 -38,20 -96,4 -40,-14 -72,-66 -18,-38"/>
+    <text x="4" y="22" text-anchor="middle" font-family="Dela Gothic One, Hiragino Sans, sans-serif" font-size="70" fill="#14061f" stroke="#fff" stroke-width="3" paint-order="stroke" transform="rotate(-8) skewX(-10)">ドン!</text>
+  </g>
+</svg>

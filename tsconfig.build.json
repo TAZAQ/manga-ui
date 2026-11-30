@@ -1,12 +1,10 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": [],
+    "types": ["vite/client"],
     "noEmit": false,
     "declaration": true,
     "emitDeclarationOnly": true,
-    "allowImportingTsExtensions": true,
-    "rewriteRelativeImportExtensions": true,
     "outDir": "dist/types",
     "rootDir": "src"
   },

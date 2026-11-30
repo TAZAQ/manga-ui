@@ -1,6 +1,6 @@
-import { calm, palette, spawn } from './fx.ts';
-import { TAU, clamp, easeIn } from './math.ts';
-import { Spring } from './spring.ts';
+import { calm, palette, spawn } from './fx';
+import { TAU, clamp, easeIn } from './math';
+import { Spring } from './spring';
 
 /** Built-in sound-effect words. Any string works too. */
 export const WORDS = { don: 'ドン!', kachi: 'カチッ', zuza: 'ズザッ', pon: 'ポン', gogo: 'ゴゴゴ', shu: 'シュッ' } as const;
@@ -8,8 +8,9 @@ export type Word = keyof typeof WORDS;
 /** solid: ink letters with a white edge. hollow: white letters with an ink edge. dotted: screentone letters. */
 export type SfxStyle = 'solid' | 'hollow' | 'dotted';
 
-// shortcut: relies on a system CJK font (present on macOS, Windows, most Linux desktops); ship a subset webfont if a target lacks one
-const FONT = '"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif';
+// "Dela Gothic One" is used when the page loads it (the docs do).
+// shortcut: otherwise relies on a system CJK font (present on macOS, Windows, most Linux desktops); ship a subset webfont if a target lacks one
+const FONT = '"Dela Gothic One","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif';
 const BASE = 96;
 const baked = new Map<string, HTMLCanvasElement>();
 

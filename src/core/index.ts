@@ -1,6 +1,6 @@
-export { Spring } from './spring.ts';
-export { clock, advance, later, wake, sleep, type FrameFn } from './clock.ts';
-export { TAU, clamp, lerp, easeIn, easeOut, easeBack, rnd, setSeed } from './math.ts';
+export { Spring } from './spring';
+export { clock, advance, later, wake, sleep, type FrameFn } from './clock';
+export { TAU, clamp, lerp, easeIn, easeOut, easeBack, rnd, setSeed } from './math';
 export {
   at,
   burst,
@@ -23,6 +23,6 @@ export {
   type Layer,
   type Palette,
   type Point,
-} from './fx.ts';
-export { sfx, paintWord, WORDS, type Word, type SfxStyle, type SfxOptions } from './sfx.ts';
-export { useFrame, useBackLayer, useSquash, type Squash, type SquashOptions } from './composables.ts';
+} from './fx';
+export { sfx, paintWord, WORDS, type Word, type SfxStyle, type SfxOptions } from './sfx';
+export { useFrame, useBackLayer, useSquash, type Squash, type SquashOptions } from './composables';

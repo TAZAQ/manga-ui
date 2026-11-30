@@ -1,5 +1,5 @@
-import { wake } from './clock.ts';
-import { TAU, clamp, easeBack, easeIn, easeOut, lerp, rnd } from './math.ts';
+import { wake } from './clock';
+import { TAU, clamp, easeBack, easeIn, easeOut, lerp, rnd } from './math';
 
 /** Colours effects are drawn with. Read from the `--m-fx-*` CSS variables on `<html>` when an effect starts. */
 export interface Palette {

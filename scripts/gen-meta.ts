@@ -1,0 +1,158 @@
+/**
+ * Single source of truth → everything generated: reads every component's types and JSDoc and writes
+ *   docs/components/*.md   pages of the docs site (live demo + source + API tables)
+ *   docs/public/llms.txt   index for agents; llms-full.txt has every API inline
+ *   docs/public/meta.json  machine-readable API (the MCP server serves the same file from dist/)
+ * Usage: node scripts/gen-meta.ts [--dist]   (--dist also copies meta.json into dist/)
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createChecker } from 'vue-component-meta';
+
+const root = new URL('..', import.meta.url).pathname;
+const pkg = JSON.parse(readFileSync(`${root}package.json`, 'utf8')) as { version: string; homepage: string };
+const SITE = pkg.homepage;
+const checker = createChecker(`${root}tsconfig.json`, { schema: false });
+
+export interface Api {
+  name: string;
+  tag: string;
+  slug: string;
+  description: string;
+  props: { name: string; type: string; default?: string; required: boolean; description: string }[];
+  events: { name: string; type: string; description: string }[];
+  slots: { name: string; type: string; description: string }[];
+  exposed: { name: string; type: string; description: string }[];
+  demo: string;
+}
+
+const kebab = (s: string): string => s.replace(/[A-Z]/g, (c, i: number) => (i ? '-' : '') + c.toLowerCase());
+const jsdoc = (raw: string): string =>
+  raw
+    .split('\n')
+    .map((l) => l.replace(/^\s*\/?\*+\/?\s?/, '').trimEnd())
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+/** JSDoc right before `anchor` in the source. */
+const docBefore = (src: string, anchor: RegExp): string => {
+  const m = new RegExp(String.raw`/\*\*((?:(?!\*/)[\s\S])*)\*/\s*` + anchor.source).exec(src);
+  return m?.[1] ? jsdoc(m[1]) : '';
+};
+
+const files = readdirSync(`${root}src/components`).filter((f) => f.endsWith('.vue')).sort();
+const apis: Api[] = files.map((file) => {
+  const name = file.replace('.vue', '');
+  const path = `${root}src/components/${file}`;
+  const src = readFileSync(path, 'utf8');
+  const meta = checker.getComponentMeta(path);
+  const modelDoc = docBefore(src, /const model = defineModel/);
+  const demoPath = `${root}docs/demos/${kebab(name).slice(2)}-demo.vue`;
+  const description = /<script setup lang="ts">\s*\/\*\*([\s\S]*?)\*\//.exec(src)?.[1];
+  if (!description) throw new Error(`${file}: start <script setup> with a /** description */ block`);
+  if (!existsSync(demoPath)) throw new Error(`${file}: missing demo docs/demos/${kebab(name).slice(2)}-demo.vue`);
+  return {
+    name,
+    tag: `m-${kebab(name).slice(2)}`,
+    slug: kebab(name).slice(2),
+    description: jsdoc(description),
+    props: meta.props
+      .filter((p) => !p.global)
+      .map((p) => ({
+        name: p.name,
+        type: p.type.replace(/ \| undefined$/, ''),
+        ...(p.default !== undefined && { default: p.default }),
+        required: p.required,
+        description: p.description || (p.name === 'modelValue' ? modelDoc : ''),
+      })),
+    events: meta.events.map((e) => ({ name: e.name, type: e.type, description: e.description || (e.name === 'update:modelValue' ? 'v-model update.' : '') })),
+    slots: meta.slots.map((s) => ({ name: s.name, type: s.type, description: s.description })),
+    exposed: meta.exposed
+      .filter((e) => new RegExp(String.raw`function ${e.name}\(`).test(src))
+      .map((e) => ({ name: e.name, type: e.type, description: docBefore(src, new RegExp(String.raw`function ${e.name}\(`)) })),
+    demo: readFileSync(demoPath, 'utf8'),
+  };
+});
+
+const cell = (s: string): string => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+function apiMarkdown(a: Api, level = '##'): string {
+  const out: string[] = [];
+  if (a.props.length) {
+    out.push(`${level} Props`, '', '| Prop | Type | Default | Description |', '|---|---|---|---|');
+    for (const p of a.props) out.push(`| \`${p.name}\`${p.required ? ' *' : ''} | \`${cell(p.type)}\` | ${p.default ? `\`${cell(p.default)}\`` : '—'} | ${cell(p.description)} |`);
+    out.push('');
+  }
+  if (a.events.length) {
+    out.push(`${level} Events`, '', '| Event | Payload | Description |', '|---|---|---|');
+    for (const e of a.events) out.push(`| \`${e.name}\` | \`${cell(e.type)}\` | ${cell(e.description)} |`);
+    out.push('');
+  }
+  if (a.slots.length) {
+    out.push(`${level} Slots`, '', '| Slot | Props | Description |', '|---|---|---|');
+    for (const s of a.slots) out.push(`| \`${s.name}\` | \`${cell(s.type)}\` | ${cell(s.description)} |`);
+    out.push('');
+  }
+  if (a.exposed.length) {
+    out.push(`${level} Exposed (via template ref)`, '', '| Method | Signature | Description |', '|---|---|---|');
+    for (const e of a.exposed) out.push(`| \`${e.name}\` | \`${cell(e.type)}\` | ${cell(e.description)} |`);
+    out.push('');
+  }
+  return out.join('\n');
+}
+
+mkdirSync(`${root}docs/components`, { recursive: true });
+mkdirSync(`${root}docs/public`, { recursive: true });
+for (const a of apis) {
+  writeFileSync(
+    `${root}docs/components/${a.slug}.md`,
+    `<!-- generated by scripts/gen-meta.ts from src/components/${a.name}.vue — edit the component, not this file -->
+<script setup>
+import Demo from '../demos/${a.slug}-demo.vue';
+</script>
+
+# ${a.name} <Badge type="tip" text="&lt;${a.tag}&gt;" />
+
+${a.description}
+
+<div class="m-stage"><ClientOnly><Demo /></ClientOnly></div>
+
+::: details Demo source
+<<<../demos/${a.slug}-demo.vue
+:::
+
+${apiMarkdown(a)}`,
+  );
+}
+
+const tokens = [...readFileSync(`${root}src/styles/tokens.css`, 'utf8').matchAll(/(--m-[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => ({ name, value: value.trim() }));
+const meta = { name: 'manga-vfx-ui', version: pkg.version, site: SITE, tokens, components: apis };
+const json = JSON.stringify(meta, null, 2);
+writeFileSync(`${root}docs/public/meta.json`, json);
+if (process.argv.includes('--dist')) writeFileSync(`${root}dist/meta.json`, json);
+
+const intro = `# manga-vfx-ui
+
+> Vue 3 UI controls that react like anime: squash and overshoot on springs, drawn effects (smoke, impact bursts, slashes, splashes) and manga sound-effect lettering on one canvas over the page. Zero runtime dependencies (vue is a peer). Inspired by Sakuga VFX (https://github.com/finktheartist/sakuga-vfx).
+
+Install: \`npm i github:TAZAQ/manga-vfx-ui-kit\` or a tarball from https://github.com/TAZAQ/manga-vfx-ui-kit/releases
+Use: \`import MangaVfx from 'manga-vfx-ui'; import 'manga-vfx-ui/style.css'; app.use(MangaVfx)\` then \`<m-button>\` etc., or import \`{ MButton }\` directly.
+Theme: override \`--m-*\` CSS variables on :root (\`--m-acc\`, \`--m-pri\`, \`--m-ink\`, \`--m-fx-line\` ...). Effects switch off under prefers-reduced-motion.
+Machine-readable API: ${SITE}meta.json · MCP server: \`npx -p manga-vfx-ui manga-vfx-ui-mcp\`
+`;
+writeFileSync(
+  `${root}docs/public/llms.txt`,
+  `${intro}
+## Components
+
+${apis.map((a) => `- [${a.name}](${SITE}components/${a.slug}) \`<${a.tag}>\`: ${a.description}`).join('\n')}
+
+## Optional
+
+- [Full API in one file](${SITE}llms-full.txt)
+- [meta.json](${SITE}meta.json)
+`,
+);
+writeFileSync(
+  `${root}docs/public/llms-full.txt`,
+  `${intro}\n${apis.map((a) => `## ${a.name} \`<${a.tag}>\`\n\n${a.description}\n\n${apiMarkdown(a, '###')}\n### Example\n\n\`\`\`vue\n${a.demo.trim()}\n\`\`\`\n`).join('\n')}`,
+);
+console.log(`generated docs for ${String(apis.length)} components`);

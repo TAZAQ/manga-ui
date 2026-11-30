@@ -4,11 +4,11 @@
  * Native radios underneath: arrow keys and forms work.
  */
 import { ref, useId, useTemplateRef, watch } from 'vue';
-import { later } from '../core/clock.ts';
-import { useBackLayer, useFrame } from '../core/composables.ts';
-import { at, burst, ticks } from '../core/fx.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { later } from '../core/clock';
+import { useBackLayer, useFrame } from '../core/composables';
+import { at, burst, ticks } from '../core/fx';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MRating' });
 

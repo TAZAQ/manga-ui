@@ -54,12 +54,15 @@
     "build": "vite build && vue-tsc -p tsconfig.build.json && node scripts/gen-meta.ts --dist",
     "typecheck": "vue-tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
+    "pretest": "npm run docs:gen",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "npm run docs:gen && vitest run --coverage",
     "test:e2e": "playwright test",
+    "test:e2e:docker": "docker run --rm --ipc=host -e PW_DOCKER=1 -v \"$PWD\":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble npx playwright test",
     "docs:gen": "node scripts/gen-meta.ts",
     "docs:dev": "npm run docs:gen && vitepress dev docs",
     "docs:build": "npm run docs:gen && vitepress build docs",
+    "test:pack": "npm run build && scripts/pack-smoke.sh",
     "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build"
   },
   "devDependencies": {

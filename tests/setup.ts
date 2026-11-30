@@ -20,7 +20,8 @@ const ctx = new Proxy(
     set: () => true,
   },
 );
-vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ctx as never);
+// the MCP test runs in plain node, without a DOM
+if (typeof HTMLCanvasElement !== 'undefined') vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => ctx as never);
 const noop = (): void => undefined;
 vi.stubGlobal(
   'Path2D',

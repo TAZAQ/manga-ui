@@ -1,4 +1,4 @@
-import { clamp } from './math.ts';
+import { clamp } from './math';
 
 /** A frame callback. Return `true` while it still has work; it is dropped on `false` and must be woken again. */
 export type FrameFn = (dt: number) => boolean;

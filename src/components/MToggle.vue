@@ -4,9 +4,9 @@
  * Built on a native checkbox with `role="switch"`, so it works in forms and with the keyboard.
  */
 import { ref, watch } from 'vue';
-import { useFrame } from '../core/composables.ts';
-import { at, puff, speedLines, splash, wobble } from '../core/fx.ts';
-import { Spring } from '../core/spring.ts';
+import { useFrame } from '../core/composables';
+import { at, puff, speedLines, splash, wobble } from '../core/fx';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MToggle' });
 

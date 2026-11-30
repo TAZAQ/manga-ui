@@ -16,7 +16,7 @@ export default defineConfig(
       globals: { ...globals.browser, ...globals.node },
       parserOptions: {
         parser: tseslint.parser,
-        projectService: { allowDefaultProject: ['eslint.config.js', 'mcp/*.js'] },
+        projectService: { allowDefaultProject: ['eslint.config.js'] },
         tsconfigRootDir: import.meta.dirname,
         extraFileExtensions: ['.vue'],
       },
@@ -42,6 +42,15 @@ export default defineConfig(
   {
     files: ['scripts/**', 'mcp/**', 'e2e/**', '*.config.*'],
     rules: { 'no-console': 'off' },
+  },
+  {
+    // JSDoc-typed JS: tsc --checkJs enforces the types; typescript-eslint cannot see JSDoc casts
+    files: ['mcp/**/*.js'],
+    rules: {
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+    },
   },
   {
     files: ['tests/**'],

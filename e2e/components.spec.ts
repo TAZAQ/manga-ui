@@ -1,0 +1,108 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { DOCKER } from '../playwright.config.ts';
+import { SLUGS, liveEffects, openComponent } from './helpers.ts';
+
+test.describe('every component page', () => {
+  for (const slug of SLUGS) {
+    test(`${slug}: renders, no errors, no a11y violations`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text());
+      });
+      await openComponent(page, slug);
+      const a11y = await new AxeBuilder({ page }).include('.m-stage').analyze();
+      expect(a11y.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      expect(errors).toEqual([]);
+      // nothing may scroll sideways, even on a phone
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    });
+
+    test(`${slug}: looks right at rest @visual`, async ({ page }) => {
+      test.skip(!DOCKER, 'visual snapshots run in the Playwright Docker image');
+      await openComponent(page, slug);
+      await expect(page.locator('.m-stage')).toHaveScreenshot(`${slug}.png`);
+    });
+  }
+});
+
+test('button: a click throws an impact on a canvas that ignores the pointer', async ({ page }) => {
+  await openComponent(page, 'button');
+  await page.getByRole('button', { name: 'Confirm' }).click();
+  expect(await liveEffects(page)).toBeGreaterThan(5);
+  const fx = page.locator('canvas.m-fx');
+  await expect(fx).toHaveAttribute('aria-hidden', 'true');
+  await expect(fx).toHaveCSS('pointer-events', 'none');
+  // the loop sleeps again once everything has landed
+  await expect.poll(() => liveEffects(page), { timeout: 5000 }).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.mangaFx?.clock.busy), { timeout: 5000 }).toBe(false);
+});
+
+test('toggle: keyboard flips the switch', async ({ page }) => {
+  await openComponent(page, 'toggle');
+  const sw = page.getByRole('switch', { name: 'Notifications' });
+  await sw.focus();
+  await page.keyboard.press('Space');
+  await expect(sw).toBeChecked();
+});
+
+test('slider: arrow keys move the value', async ({ page }) => {
+  await openComponent(page, 'slider');
+  const s = page.getByRole('slider', { name: 'Volume' });
+  await s.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(s).toHaveValue('32');
+  await expect(page.locator('.m-stage output')).toHaveText('32%');
+});
+
+test('tabs: arrow keys move focus and selection', async ({ page }) => {
+  await openComponent(page, 'tabs');
+  await page.getByRole('tab', { name: 'Home' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('tab', { name: 'Profile' })).toBeFocused();
+  await expect(page.getByRole('tab', { name: 'Profile' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel')).toHaveText('Profile panel');
+});
+
+test('radio and rating: picking works by pointer', async ({ page }) => {
+  await openComponent(page, 'radio');
+  await page.getByText('Pro', { exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Pro' })).toBeChecked();
+  await openComponent(page, 'rating');
+  await page.locator('.m-rating .star-wrap').nth(4).click();
+  await expect(page.getByRole('radio', { name: '5 of 5' })).toBeChecked();
+});
+
+test('tooltip: hover opens, Escape closes', async ({ page }) => {
+  await openComponent(page, 'tooltip');
+  await page.getByRole('button', { name: 'Help' }).hover();
+  await expect(page.getByRole('tooltip')).toBeVisible();
+  await page.getByRole('button', { name: 'Help' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toBeHidden();
+});
+
+test('toast: shows and leaves', async ({ page }) => {
+  await openComponent(page, 'toast');
+  await page.getByRole('button', { name: 'Show toast' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved!');
+  await expect(page.locator('.m-toast .card')).toBeHidden({ timeout: 6000 });
+});
+
+test('progress: runs to the end and lands a check', async ({ page }) => {
+  await openComponent(page, 'progress');
+  await page.getByRole('button', { name: 'Upload' }).click();
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100', { timeout: 15_000 });
+});
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+  test('controls still work but no effect is drawn', async ({ page }) => {
+    await openComponent(page, 'checkbox');
+    await page.locator('.m-stage').getByText('Remember me').click();
+    await expect(page.getByRole('checkbox', { name: 'Remember me' })).toBeChecked();
+    expect(await liveEffects(page)).toBe(0);
+  });
+});

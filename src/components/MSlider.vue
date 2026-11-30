@@ -4,10 +4,10 @@
  * let go and a crescent flies on ahead. A native range input on top keeps pointer, keyboard and forms native.
  */
 import { computed, ref, watch } from 'vue';
-import { useFrame } from '../core/composables.ts';
-import { at, puff, slash, ticks } from '../core/fx.ts';
-import { clamp } from '../core/math.ts';
-import { Spring } from '../core/spring.ts';
+import { useFrame } from '../core/composables';
+import { at, puff, slash, ticks } from '../core/fx';
+import { clamp } from '../core/math';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MSlider' });
 
@@ -85,6 +85,7 @@ const stretch = computed(() => Math.min(0.8, Math.abs(vel.value) * 0.12));
         :name="props.name"
         :disabled="props.disabled"
         :aria-valuetext="`${String(model)}${props.unit}`"
+        :aria-label="props.label || undefined"
         @change="release"
       />
     </span>

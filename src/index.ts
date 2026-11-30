@@ -14,10 +14,10 @@ import MTooltip from './components/MTooltip.vue';
 
 export { MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip };
 export type { RadioOption } from './components/MRadio.vue';
-export * from './core/index.ts';
+export type { ButtonExpose, ToastExpose } from './components/expose';
+export * from './core/index';
 
-/** Every component, by registration name. */
-export const components = { MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip };
+const components = { MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip };
 
 /** Registers every component globally, so templates can use `<m-button>` and friends. */
 export const MangaVfx: Plugin = {

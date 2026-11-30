@@ -4,10 +4,10 @@
  * Native radios in a fieldset underneath: arrow keys, forms and screen readers work as usual.
  */
 import { ref, useId, useTemplateRef, watch } from 'vue';
-import { useFrame } from '../core/composables.ts';
-import { at, puff, ticks } from '../core/fx.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { useFrame } from '../core/composables';
+import { at, puff, ticks } from '../core/fx';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
 
 export interface RadioOption {
   value: string;

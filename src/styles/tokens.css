@@ -2,7 +2,7 @@
 :where(:root) {
   --m-card: #ffffff;
   --m-ink: #1d1a4a;
-  --m-dim: #8580b0;
+  --m-dim: #4f4a80; /* 4.5:1 on --m-track and --m-card */
   --m-soft: #b8b3ff;
   --m-pri: #8f8df7;
   --m-on-pri: #ffffff;

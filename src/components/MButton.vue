@@ -5,12 +5,13 @@
  * The secondary variant is a small squash and three wedges.
  */
 import { computed, ref } from 'vue';
-import { later } from '../core/clock.ts';
-import { useBackLayer, useFrame, useSquash } from '../core/composables.ts';
-import { at, burst, puff, shards, sparkle, speedLines, ticks, wobble } from '../core/fx.ts';
-import { rnd } from '../core/math.ts';
-import { sfx } from '../core/sfx.ts';
-import { Spring } from '../core/spring.ts';
+import { later } from '../core/clock';
+import { useBackLayer, useFrame, useSquash } from '../core/composables';
+import { at, burst, puff, shards, sparkle, speedLines, ticks, wobble } from '../core/fx';
+import { rnd } from '../core/math';
+import { sfx } from '../core/sfx';
+import { Spring } from '../core/spring';
+import type { ButtonExpose } from './expose';
 
 defineOptions({ name: 'MButton', inheritAttrs: false });
 
@@ -114,7 +115,7 @@ function done(hold = 1.8): void {
     });
 }
 
-defineExpose({ impact, done });
+defineExpose({ impact, done } satisfies ButtonExpose);
 </script>
 
 <template>

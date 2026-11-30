@@ -4,9 +4,9 @@
  * Follows the WAI-ARIA tabs pattern: arrow keys, Home and End move and select. The default slot is the panel.
  */
 import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
-import { useFrame } from '../core/composables.ts';
-import { at, puff, ticks } from '../core/fx.ts';
-import { Spring } from '../core/spring.ts';
+import { useFrame } from '../core/composables';
+import { at, puff, ticks } from '../core/fx';
+import { Spring } from '../core/spring';
 
 defineOptions({ name: 'MTabs' });
 
@@ -79,8 +79,10 @@ function key(e: KeyboardEvent): void {
   const next = { ArrowRight: model.value + 1, ArrowLeft: model.value - 1 + n, Home: 0, End: n - 1 }[e.key];
   if (next === undefined) return;
   e.preventDefault();
-  model.value = next % n;
-  els.value?.[model.value]?.focus();
+  // the model still reads the old value until the parent re-renders, so keep the index
+  const i = next % n;
+  model.value = i;
+  els.value?.[i]?.focus();
 }
 </script>
 
