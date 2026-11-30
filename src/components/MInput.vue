@@ -10,9 +10,11 @@ const props = withDefaults(
   defineProps<{
     /** Visible label. */
     label?: string;
+    /** Hint shown while the field is empty. */
     placeholder?: string;
     /** Native input type. */
     type?: 'text' | 'email' | 'password' | 'search' | 'tel' | 'url' | 'number';
+    /** Disables the field. */
     disabled?: boolean;
     /** Form field name. */
     name?: string;

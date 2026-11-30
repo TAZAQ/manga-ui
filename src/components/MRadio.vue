@@ -12,6 +12,7 @@ import { Spring } from '../core/spring';
 export interface RadioOption {
   value: string;
   label: string;
+  /** Disables this option only. */
   disabled?: boolean;
 }
 
@@ -23,6 +24,7 @@ const props = withDefaults(
     options: RadioOption[];
     /** Group legend. */
     label?: string;
+    /** Disables the whole group. */
     disabled?: boolean;
     /** Form field name; generated when omitted. */
     name?: string;

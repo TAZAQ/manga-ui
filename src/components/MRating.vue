@@ -18,6 +18,7 @@ const props = withDefaults(
     max?: number;
     /** Group legend. */
     label?: string;
+    /** Disables the rating. */
     disabled?: boolean;
     /** Form field name; generated when omitted. */
     name?: string;

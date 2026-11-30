@@ -39,6 +39,16 @@ const docBefore = (src: string, anchor: RegExp): string => {
   return m?.[1] ? jsdoc(m[1]) : '';
 };
 
+/**
+ * A prop that also exists on the native element the attributes fall through to (MButton's `disabled`) is printed
+ * with the merged attribute type (`Booleanish`): read the type as written in the component instead.
+ */
+function ownType(src: string, path: string, p: { getDeclarations: () => { file: string; range: [number, number] }[] }): string | undefined {
+  const own = p.getDeclarations().find((d) => d.file === path);
+  const text = own ? src.slice(own.range[0], own.range[1]) : '';
+  return /^\w+\??:\s*([^;]+);?$/s.exec(text.trim())?.[1]?.trim();
+}
+
 const files = readdirSync(`${root}src/components`).filter((f) => f.endsWith('.vue')).sort();
 const apis: Api[] = files.map((file) => {
   const name = file.replace('.vue', '');
@@ -55,16 +65,26 @@ const apis: Api[] = files.map((file) => {
     tag: `m-${kebab(name).slice(2)}`,
     slug: kebab(name).slice(2),
     description: jsdoc(description),
+    // strict templates type the attributes that fall through to the native element (form, accesskey, innerHTML…)
+    // and vue-component-meta lists them as props; keep the component's own, which are not declared only in node_modules
     props: meta.props
-      .filter((p) => !p.global)
+      .filter((p) => {
+        const where = p.getDeclarations();
+        return !p.global && !(where.length > 0 && where.every((d) => d.file.includes('/node_modules/')));
+      })
       .map((p) => ({
         name: p.name,
-        type: p.type.replace(/ \| undefined$/, ''),
+        type: ownType(src, path, p) ?? p.type.replace(/ \| undefined$/, ''),
         ...(p.default !== undefined && { default: p.default }),
         required: p.required,
         description: p.description || (p.name === 'modelValue' ? modelDoc : ''),
       })),
-    events: meta.events.map((e) => ({ name: e.name, type: e.type, description: e.description || (e.name === 'update:modelValue' ? 'v-model update.' : '') })),
+    // vue-component-meta skips JSDoc on tuple-style emits (`done: []`), so read it from the source too
+    events: meta.events.map((e) => ({
+      name: e.name,
+      type: e.type,
+      description: e.description || (e.name === 'update:modelValue' ? 'v-model update.' : docBefore(src, new RegExp(String.raw`\b${e.name}: \[`))),
+    })),
     slots: meta.slots.map((s) => ({ name: s.name, type: s.type, description: s.description })),
     exposed: meta.exposed
       .filter((e) => new RegExp(String.raw`function ${e.name}\(`).test(src))
@@ -79,7 +99,7 @@ function apiMarkdown(a: Api, level = '##'): string {
   if (a.props.length) {
     out.push(`${level} Props`, '', '| Prop | Type | Default | Description |', '|---|---|---|---|');
     for (const p of a.props) out.push(`| \`${p.name}\`${p.required ? ' *' : ''} | \`${cell(p.type)}\` | ${p.default ? `\`${cell(p.default)}\`` : '—'} | ${cell(p.description)} |`);
-    out.push('');
+    out.push('', 'Other HTML attributes (`id`, `class`, `aria-*`, `data-*`…) fall through to the component’s element and are type-checked.', '');
   }
   if (a.events.length) {
     out.push(`${level} Events`, '', '| Event | Payload | Description |', '|---|---|---|');
@@ -132,6 +152,13 @@ const tokens = [...block(/:where\(:root\)\s*\{([^}]*)\}/)].map(([name, value]) =
   const night = dark.get(name);
   return night === undefined ? { name, value } : { name, value, dark: night };
 });
+// AGENTS.md: every prop, event and slot carries a one-line JSDoc, because it becomes the docs, llms.txt and MCP text
+const undocumented = apis.flatMap((a) =>
+  [...a.props.map((p) => ['prop', p] as const), ...a.events.map((e) => ['event', e] as const), ...a.slots.map((s) => ['slot', s] as const)]
+    .filter(([, x]) => !x.description.trim())
+    .map(([kind, x]) => `${a.name} ${kind} ${x.name}`),
+);
+if (undocumented.length) throw new Error(`add a one-line /** JSDoc */ to: ${undocumented.join(', ')}`);
 const meta = { name: 'vue-manga-ui', version: pkg.version, site: SITE, tokens, components: apis };
 const json = JSON.stringify(meta, null, 2);
 writeFileSync(`${root}docs/public/meta.json`, json);

@@ -13,6 +13,7 @@ defineOptions({ name: 'MCheckbox' });
 
 const props = withDefaults(
   defineProps<{
+    /** Disables the checkbox. */
     disabled?: boolean;
     /** Form field name. */
     name?: string;

@@ -14,6 +14,7 @@ const props = withDefaults(
   defineProps<{
     /** Visible label. */
     label?: string;
+    /** Disables the toggle. */
     disabled?: boolean;
     /** Form field name. */
     name?: string;

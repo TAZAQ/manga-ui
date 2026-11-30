@@ -19,6 +19,7 @@ const props = withDefaults(
   defineProps<{
     /** `primary` throws the full impact; `secondary` is the quiet one. */
     variant?: 'primary' | 'secondary';
+    /** Disables the button: no press, no effects. */
     disabled?: boolean;
     /** Native button type. */
     type?: 'button' | 'submit' | 'reset';

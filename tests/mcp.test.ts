@@ -30,6 +30,7 @@ describe('MCP server', () => {
       { id: 7, method: 'tools/call', params: { name: 'hack' } },
       { id: 8, method: 'resources/list' },
       { id: 9, method: 'ping' },
+      { id: 10, method: 'tools/call', params: { name: 'get_component', arguments: { name: 'MButton' } } },
     ]);
     const text = (id: number): string => JSON.stringify(res.find((r) => r.id === id)?.result);
     expect(res[0]?.result?.['protocolVersion']).toBe('2025-06-18');
@@ -37,6 +38,13 @@ describe('MCP server', () => {
     expect(text(3).match(/<m-[a-z]+>/g)).toHaveLength(11);
     expect(text(4)).toContain('modelValue');
     expect(text(4)).toContain('v-model');
+    // only the component's own props: not the native attributes strict templates type for fallthrough
+    expect(text(4)).toContain('label');
+    expect(text(4)).not.toContain('formaction');
+    expect(text(4)).not.toContain('accesskey');
+    // a prop the native <button> also has keeps the type the component declares, not the merged attribute type
+    expect(text(10)).toContain('disabled');
+    expect(text(10)).not.toContain('Booleanish');
     expect(text(5)).toContain('--m-acc');
     // every token with its default and its dark value; nothing leaks in from comments in tokens.css
     expect(text(5)).toContain('- --m-card: #ffffff (dark: #261b4d)');

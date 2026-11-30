@@ -13,13 +13,17 @@ defineOptions({ name: 'MSlider' });
 
 const props = withDefaults(
   defineProps<{
+    /** Lowest value. */
     min?: number;
+    /** Highest value. */
     max?: number;
+    /** Distance between allowed values. */
     step?: number;
     /** Visible label. */
     label?: string;
     /** Shown after the value, e.g. `%`. */
     unit?: string;
+    /** Disables the slider. */
     disabled?: boolean;
     /** Form field name. */
     name?: string;
