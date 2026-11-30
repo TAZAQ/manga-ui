@@ -108,3 +108,10 @@ test.describe('home hero', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 });
+
+test('the footer links to the repository and nothing else', async ({ page }) => {
+  await page.goto('');
+  const footer = page.locator('.VPFooter');
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/TAZAQ/manga-ui');
+  await expect(footer).toHaveText('GitHub');
+});

@@ -40,6 +40,8 @@ export default defineConfig({
       { text: 'Components', items: meta.components.map((c) => ({ text: c.name, link: `/components/${c.slug}` })) },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/TAZAQ/manga-ui' }],
+    // below 1280px VitePress folds the nav's GitHub icon into a menu; the footer keeps it one tap away
+    footer: { message: '<a href="https://github.com/TAZAQ/manga-ui">GitHub</a>' },
     search: { provider: 'local' },
     editLink: { pattern: 'https://github.com/TAZAQ/manga-ui/edit/main/docs/:path' },
   },
