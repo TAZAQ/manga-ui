@@ -106,3 +106,18 @@ test.describe('reduced motion', () => {
     expect(await liveEffects(page)).toBe(0);
   });
 });
+
+test('toast: flying in never makes the page scroll sideways', async ({ page }) => {
+  await openComponent(page, 'toast');
+  await page.evaluate(() => {
+    if (window.mangaFx) window.mangaFx.clock.paused = true;
+  });
+  await page.getByRole('button', { name: 'Show toast' }).click();
+  for (let i = 0; i < 40; i++) {
+    const wide = await page.evaluate(() => {
+      window.mangaFx?.advance(1 / 60);
+      return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+    });
+    expect(wide, `frame ${String(i)}`).toBeLessThanOrEqual(0);
+  }
+});

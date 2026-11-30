@@ -35,6 +35,17 @@
   --vp-button-brand-active-text: #14061f;
 }
 
+/* The search dialog locks scrolling with body{overflow:hidden}, which drops the scrollbar and the page jumps
+   (scrollbar-gutter does not hold the root's gutter under overflow:hidden in Chromium). Keep the scrollbar,
+   and stop the wheel at the dialog's backdrop instead. */
+html:has(body[style*='overflow: hidden']) {
+  overflow-y: scroll;
+}
+.VPLocalSearchBox {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
 /* halftone dots over the whole page, like printed paper */
 .dark body {
   background:

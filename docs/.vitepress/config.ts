@@ -41,7 +41,7 @@ export default defineConfig({
     search: { provider: 'local' },
     editLink: { pattern: 'https://github.com/TAZAQ/manga-vfx-ui-kit/edit/main/docs/:path' },
     footer: {
-      message: 'MIT licensed. Inspired by <a href="https://github.com/finktheartist/sakuga-vfx">Sakuga VFX</a> by Justin Finkelman.',
+      message: '<a href="https://github.com/finktheartist/sakuga-vfx">Sakuga VFX</a>',
       copyright: 'ゴゴゴゴ',
     },
   },
