@@ -1,0 +1,91 @@
+{
+  "name": "manga-vfx-ui",
+  "version": "0.0.0",
+  "description": "Vue 3 UI controls that react like anime: springs, squash, impact bursts and manga sound-effect lettering. Inspired by Sakuga VFX.",
+  "keywords": [
+    "vue",
+    "vue3",
+    "ui-kit",
+    "components",
+    "animation",
+    "anime",
+    "manga",
+    "vfx",
+    "canvas"
+  ],
+  "license": "MIT",
+  "author": "Vladislav Chesnov",
+  "homepage": "https://tazaq.github.io/manga-vfx-ui-kit/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TAZAQ/manga-vfx-ui-kit.git"
+  },
+  "bugs": "https://github.com/TAZAQ/manga-vfx-ui-kit/issues",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "mcp",
+    "skills"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/manga-vfx-ui.js"
+    },
+    "./style.css": "./dist/manga-vfx-ui.css",
+    "./meta.json": "./dist/meta.json"
+  },
+  "module": "./dist/manga-vfx-ui.js",
+  "types": "./dist/types/index.d.ts",
+  "bin": {
+    "manga-vfx-ui-mcp": "mcp/server.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "build": "vite build && vue-tsc -p tsconfig.build.json && node scripts/gen-meta.ts --dist",
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "docs:gen": "node scripts/gen-meta.ts",
+    "docs:dev": "npm run docs:gen && vitepress dev docs",
+    "docs:build": "npm run docs:gen && vitepress build docs",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.19.4",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "@vitest/coverage-v8": "^5.1.1",
+    "@vue/test-utils": "^2.6.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.14.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitepress": "^1.6.4",
+    "vitest": "^5.1.1",
+    "vue": "^3.5.46",
+    "vue-component-meta": "^3.3.14",
+    "vue-eslint-parser": "^10.4.2",
+    "vue-tsc": "^3.3.14"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.21.5": true
+  }
+}

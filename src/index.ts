@@ -1,0 +1,44 @@
+import type { App, Plugin } from 'vue';
+import './styles/tokens.css';
+import MButton from './components/MButton.vue';
+import MCheckbox from './components/MCheckbox.vue';
+import MInput from './components/MInput.vue';
+import MProgress from './components/MProgress.vue';
+import MRadio from './components/MRadio.vue';
+import MRating from './components/MRating.vue';
+import MSlider from './components/MSlider.vue';
+import MTabs from './components/MTabs.vue';
+import MToast from './components/MToast.vue';
+import MToggle from './components/MToggle.vue';
+import MTooltip from './components/MTooltip.vue';
+
+export { MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip };
+export type { RadioOption } from './components/MRadio.vue';
+export * from './core/index.ts';
+
+/** Every component, by registration name. */
+export const components = { MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip };
+
+/** Registers every component globally, so templates can use `<m-button>` and friends. */
+export const MangaVfx: Plugin = {
+  install(app: App) {
+    for (const [name, c] of Object.entries(components)) app.component(name, c);
+  },
+};
+export default MangaVfx;
+
+declare module 'vue' {
+  export interface GlobalComponents {
+    MButton: typeof MButton;
+    MCheckbox: typeof MCheckbox;
+    MInput: typeof MInput;
+    MProgress: typeof MProgress;
+    MRadio: typeof MRadio;
+    MRating: typeof MRating;
+    MSlider: typeof MSlider;
+    MTabs: typeof MTabs;
+    MToast: typeof MToast;
+    MToggle: typeof MToggle;
+    MTooltip: typeof MTooltip;
+  }
+}
