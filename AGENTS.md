@@ -23,6 +23,8 @@ Vue 3 component kit (`<m-*>`) whose controls react like anime: springs, drawn ca
 - Effects take **page** coordinates (`at(el)`), so they scroll with the page. Read model values you just wrote from a local variable: `defineModel` returns the old value until the parent re-renders.
 - Strictest TS (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `strictTemplates`, `fallthroughAttributes`) and `typescript-eslint` strictTypeChecked. Fix types; never silence a rule inline.
 - Bug fix ⇒ regression test in the same commit, proven red on the old code.
+- Browser support: a CSS or JS feature that is Baseline *Widely available* needs no fallback; a *Newly available* one only behind feature detection (`@supports`, a check in code), and the native control must keep working without it. `npm run test:e2e:docker` proves it in Chromium, Firefox, WebKit and an iPhone.
+- Per-instance ids (`aria-describedby`, `aria-labelledby`, tab ↔ panel) come from `useId()`, never written by hand: two instances on one page must not share an id.
 - American English in code, comments, docs and commits: color, center, behavior, gray, -ize, labeled.
 - Imports inside `src/` are extensionless (they end up in the published `.d.ts`); tests and scripts import with `.ts`.
 
