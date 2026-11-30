@@ -14,9 +14,12 @@ jobs:
       - run: npm ci
       - name: Tag matches package.json
         run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - name: Hand-written notes exist (EN, then RU under a spoiler)
+        run: test -s "release-notes/$GITHUB_REF_NAME.md" || { echo "write release-notes/$GITHUB_REF_NAME.md first"; exit 1; }
       - run: npm run check
       - run: scripts/pack-smoke.sh
       - run: npm pack
       - name: Create GitHub release
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "$GITHUB_REF_NAME" vue-manga-ui-*.tgz --generate-notes --title "$GITHUB_REF_NAME"
+        # the hand-written notes go first; GitHub's generated changelog link follows them
+        run: gh release create "$GITHUB_REF_NAME" vue-manga-ui-*.tgz --notes-file "release-notes/$GITHUB_REF_NAME.md" --generate-notes --title "$GITHUB_REF_NAME"
