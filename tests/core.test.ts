@@ -149,4 +149,19 @@ describe('effects', () => {
     expect(paintWord('ドン!', 'solid', '#000')).toBe(paintWord('ドン!', 'solid', '#000'));
     expect(paintWord('ドン!', 'solid', '#000')).not.toBe(paintWord('ドン!', 'hollow', '#000'));
   });
+  it('does not keep a word baked while its webfont is still loading', () => {
+    let ready = false;
+    const load = vi.fn(() => Promise.resolve([]));
+    Object.defineProperty(document, 'fonts', { configurable: true, value: { check: () => ready, load } });
+    try {
+      const early = paintWord('БАЦ!', 'solid', '#000');
+      expect(load).toHaveBeenCalled();
+      ready = true;
+      const late = paintWord('БАЦ!', 'solid', '#000');
+      expect(late).not.toBe(early);
+      expect(paintWord('БАЦ!', 'solid', '#000')).toBe(late);
+    } finally {
+      Reflect.deleteProperty(document, 'fonts');
+    }
+  });
 });

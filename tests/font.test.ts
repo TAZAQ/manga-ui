@@ -1,0 +1,64 @@
+// @vitest-environment node
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
+import { parse } from 'opentype.js/dist/opentype.mjs';
+import { FILE, buildFont, charMap } from '../scripts/font/build.ts';
+
+const dir = join(import.meta.dirname, '..', 'font');
+const built = buildFont();
+const font = parse(built.woff.buffer);
+
+describe('M Udar font', () => {
+  it('font/ is up to date with the skeletons (run `npm run font`)', () => {
+    expect(Buffer.compare(readFileSync(join(dir, FILE)), built.woff)).toBe(0);
+    expect(readFileSync(join(dir, 'm-udar.css'), 'utf8')).toBe(built.css);
+  });
+
+  it('builds the same bytes whatever the clock says', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(0);
+      const a = buildFont().woff;
+      vi.setSystemTime(Date.UTC(2031, 0, 1));
+      expect(Buffer.compare(a, buildFont().woff)).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('draws every Russian and English capital, digit and the punctuation SFX need', () => {
+    const want = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?.,:;…-–—\'"«»„“”()/+=%№*';
+    const missing = Array.from(want).filter((ch) => {
+      const g = font.charToGlyph(ch);
+      return g.index === 0 || g.path.commands.length === 0;
+    });
+    expect(missing).toEqual([]);
+  });
+
+  it('draws lowercase as the capitals', () => {
+    for (const ch of 'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz') {
+      expect(font.charToGlyph(ch).index, ch).toBe(font.charToGlyph(ch.toUpperCase()).index);
+    }
+  });
+
+  it('keeps every glyph inside the vertical metrics', () => {
+    for (const [ch] of charMap()) {
+      const box = font.charToGlyph(ch).getBoundingBox();
+      expect(box.y2, ch).toBeLessThanOrEqual(font.ascender);
+      expect(box.y1, ch).toBeGreaterThanOrEqual(font.descender);
+    }
+  });
+
+  it('claims exactly the characters it draws in unicode-range', () => {
+    const ranges = (/unicode-range: ([^;]+);/.exec(built.css)?.[1] ?? '').split(', ').map((r) => {
+      const [a = '', b = a] = r.slice(2).split('-');
+      return [parseInt(a, 16), parseInt(b, 16)] as const;
+    });
+    const claimed = (cp: number): boolean => ranges.some(([a, b]) => cp >= a && cp <= b);
+    for (let cp = 0x20; cp <= 0x2200; cp++) {
+      const drawn = font.charToGlyph(String.fromCodePoint(cp)).index !== 0;
+      expect(claimed(cp), `U+${cp.toString(16)}`).toBe(drawn);
+    }
+  });
+});

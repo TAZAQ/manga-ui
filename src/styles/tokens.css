@@ -12,7 +12,7 @@
   --m-bw: 3.2px;
   --m-sh: 6px 7px 0 var(--m-soft);
   --m-font: 500 15px/1.4 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
-  --m-font-display: italic 800 19px/1.1 "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --m-font-display: italic 800 19px/1.1 "M Udar", "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif;
   /* effect colours (canvas) */
   --m-fx-fill: #ffffff;
   --m-fx-shade: #b8b3ff;

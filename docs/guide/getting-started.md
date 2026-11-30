@@ -37,6 +37,16 @@ import 'manga-vfx-ui/style.css';
 </template>
 ```
 
+## Font (optional)
+
+The kit's display type (buttons, tabs, toasts, lettering) is drawn in **M Udar**, the kit's own slanted caps face for Latin and Cyrillic. It ships as a separate 10 KB stylesheet, so pages that skip it keep the system fonts:
+
+```ts
+import 'manga-vfx-ui/font.css';
+```
+
+See [the M Udar font](/guide/font) for the full character set.
+
 ## The rules every component follows
 
 - **Native underneath.** Each control wraps a real `<button>`, `<input>` or radio group, so forms (`name`), keyboard and screen readers behave like native ones.
@@ -48,4 +58,4 @@ import 'manga-vfx-ui/style.css';
 
 - Effects fly over everything (the canvas sits at the top z-index), including modals.
 - Bursts drawn *behind* a control are clipped by an ancestor with `overflow: hidden`.
-- Sound-effect lettering uses *Dela Gothic One* if the page loads it, otherwise the system's Japanese font.
+- Sound-effect lettering draws Latin and Cyrillic in *M Udar* when `font.css` is imported; Japanese uses *Dela Gothic One* if the page loads it, otherwise the system's Japanese font.

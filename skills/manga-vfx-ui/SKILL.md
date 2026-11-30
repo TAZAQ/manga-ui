@@ -18,7 +18,7 @@ Exact props, `v-model`, events, slots and exposed methods, with a working exampl
 ## Wire it in
 
 1. Install: `npm i github:TAZAQ/manga-vfx-ui-kit` (or a tarball URL from the GitHub releases). Peer: `vue@^3.5`.
-2. Import the CSS once: `import 'manga-vfx-ui/style.css'`.
+2. Import the CSS once: `import 'manga-vfx-ui/style.css'`. Add `import 'manga-vfx-ui/font.css'` for the kit's display face *M Udar* (caps only: lowercase renders as capitals); skip it if the project has its own display font.
 3. Register globally (`app.use(MangaVfx)` from the default export, then `<m-button>` in templates) or import named components (`import { MButton } from 'manga-vfx-ui'`), matching how the project already registers components.
 4. Bind state with `v-model` and give form fields a `name`; the components wrap native controls, so `<form>` submission, labels and keyboard work unchanged.
 5. Template refs: `useTemplateRef<ButtonExpose>('btn')` then `btn.value?.done()` after a successful action; `useTemplateRef<ToastExpose>('toast')` then `toast.value?.show('Saved')`.

@@ -2,6 +2,7 @@ import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
 import MangaVfx, * as core from 'manga-vfx-ui';
 import MangaLayout from './MangaLayout.vue';
+import '../../../font/m-udar.css';
 import './jojo.css';
 
 declare global {

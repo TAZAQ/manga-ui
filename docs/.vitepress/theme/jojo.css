@@ -4,7 +4,7 @@
   --jj-magenta: #ff2d95;
   --jj-violet: #6b2bd9;
   --jj-night: #14061f;
-  --jj-display: 'Bangers', 'Dela Gothic One', Impact, sans-serif;
+  --jj-display: 'M Udar', 'Dela Gothic One', Impact, sans-serif;
   --jj-kana: 'Dela Gothic One', 'Hiragino Sans', sans-serif;
 
   --vp-c-brand-1: var(--jj-violet);
@@ -233,3 +233,17 @@ html:not(.dark) .vp-doc h1 {
   font-family: var(--vp-font-family-mono);
   vertical-align: middle;
 }
+
+/* The font page: specimen panels in the display face, ink on paper like a manga page. */
+.m-specimen {
+  margin: 20px 0;
+  padding: 18px 22px;
+  border: 3px solid var(--jj-night);
+  background: #f7f5fc;
+  color: #121016;
+  font: italic 800 clamp(28px, 6vw, 52px) / 1.2 var(--jj-display);
+}
+.m-specimen p { margin: 0 0 10px; line-height: inherit; }
+.m-specimen p:last-child { margin-bottom: 0; }
+.m-specimen-hero { font-size: 1.5em; color: var(--jj-magenta); }
+.m-specimen-sizes p { line-height: 1.25; }

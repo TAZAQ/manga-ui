@@ -10,6 +10,7 @@ Vue 3 component kit (`<m-*>`) whose controls react like anime: springs, drawn ca
 - `src/components/M*.vue` — one file per component, registered as `M<Name>` / `<m-name>` by the plugin in `src/index.ts`.
 - `docs/` — VitePress site (GitHub Pages). `docs/demos/<slug>-demo.vue` is each component's live demo *and* its example in generated docs, `llms.txt` and MCP.
 - `scripts/gen-meta.ts` — the single generator: component source → `docs/components/*.md`, `docs/public/{meta.json,llms.txt,llms-full.txt}`, `dist/meta.json`. Those outputs are gitignored; edit the component, never the output.
+- `scripts/font/glyphs.ts` — skeletons of *M Udar*, the kit's caps display face. `npm run font` strokes them into `font/m-udar.{woff,css}` (committed, shipped as `manga-vfx-ui/font.css`); `tests/font.test.ts` fails while `font/` is stale.
 - `mcp/server.js` — zero-dependency MCP server (stdio) serving `meta.json`; shipped as the `manga-vfx-ui-mcp` bin and wired for this repo in `.mcp.json`.
 - `skills/manga-vfx-ui/` — the consumer skill, shipped in the package. `.claude/skills/` — contributor skills (`add-component`, `release`).
 

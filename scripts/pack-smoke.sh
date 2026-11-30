@@ -31,6 +31,7 @@ cat > src/main.ts <<'TS'
 import { createApp } from 'vue';
 import MangaVfx from 'manga-vfx-ui';
 import 'manga-vfx-ui/style.css';
+import 'manga-vfx-ui/font.css';
 import App from './App.vue';
 createApp(App).use(MangaVfx).mount('#app');
 TS
@@ -42,5 +43,6 @@ echo "import vue from '@vitejs/plugin-vue'; export default { plugins: [vue()] };
 npx vue-tsc --noEmit
 npx vite build --logLevel warn
 test -f node_modules/manga-vfx-ui/dist/meta.json
+ls dist/assets/*.woff >/dev/null # font.css resolved and the font was bundled
 echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx --no -p manga-vfx-ui manga-vfx-ui-mcp | grep -q get_component
 echo "pack smoke: OK ($tgz)"
