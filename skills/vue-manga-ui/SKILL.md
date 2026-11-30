@@ -35,7 +35,7 @@ For an element that is not a kit component, use the exported effects at page coo
 
 ```ts
 import { at, burst, puff, sfx } from 'vue-manga-ui';
-const c = at(el);                       // centre of el in page coordinates
+const c = at(el);                       // center of el in page coordinates
 burst(c.x, c.y, { r: 60 });
 sfx('don', c.x, c.y - 60, { size: 56 }); // 'don' | 'kachi' | 'zuza' | 'pon' | 'gogo' | 'shu' | any text
 ```

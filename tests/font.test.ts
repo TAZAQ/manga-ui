@@ -56,6 +56,18 @@ describe('M Udar font', () => {
     for (const pair of ['НН', 'ОО', 'НО', 'ИП']) expect(k(pair), pair).toBe(0);
   });
 
+  it('centers each letter in its advance, so a lone glyph sits centered in a round button', () => {
+    const mid = 347; // half the cap height: the slant pivots here
+    const slant = Math.tan((12 * Math.PI) / 180);
+    for (const ch of ['?', 'Н', 'О', '!', 'A', 'Г']) {
+      const g = font.charToGlyph(ch);
+      // undo the slant around mid-cap height: the upright glyph's box should sit in the middle of the advance
+      const xs = g.path.commands.flatMap((c) => ('x' in c ? [c.x - (c.y - mid) * slant] : []));
+      const center = (Math.min(...xs) + Math.max(...xs)) / 2;
+      expect(Math.abs(center - (g.advanceWidth ?? 0) / 2), ch).toBeLessThan(12);
+    }
+  });
+
   it('claims exactly the characters it draws in unicode-range', () => {
     const ranges = (/unicode-range: ([^;]+);/.exec(built.css)?.[1] ?? '').split(', ').map((r) => {
       const [a = '', b = a] = r.slice(2).split('-');

@@ -136,3 +136,19 @@ test('toast: flying in never makes the page scroll sideways', async ({ page }) =
     expect(wide, `frame ${String(i)}`).toBeLessThanOrEqual(0);
   }
 });
+
+test('a control at the right edge does not make the page scroll sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openComponent(page, 'button');
+  // push the buttons hard against the right edge of the screen; the back layer reaches 160px past them
+  await page.evaluate(() => {
+    const stage = document.querySelector<HTMLElement>('.m-stage');
+    if (!stage) return;
+    stage.style.justifyContent = 'flex-end';
+    stage.style.padding = '56px 0';
+    stage.style.marginRight = `${String(-(innerWidth - stage.getBoundingClientRect().right))}px`;
+    window.dispatchEvent(new Event('resize'));
+  });
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

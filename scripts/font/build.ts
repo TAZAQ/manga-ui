@@ -12,12 +12,15 @@ const BASE = 100 + W / 2; // skeleton y of the baseline: stroke bottoms sit on i
 const TRACK = 6 * S;
 const SPACE = 34 * S;
 const SLANT = Math.tan((12 * Math.PI) / 180);
+// the slant pivots at half the cap height, so each letter's middle stays over the middle of its advance:
+// pivoting at the baseline pushed every letter 0.074 em right, and a lone glyph sat off-center in a round button
+const PIVOT = (BASE - 50) * S;
 const MITER = 2.2;
 const CREATED = Date.UTC(2026, 10, 30) / 1000; // fixed, so a rebuild is byte-identical
 
 const toFont = ([x, y]: Pt): { x: number; y: number } => ({ x: x * S, y: (BASE - y) * S });
 
-/** Stroke every centre line, add the dots, and merge everything into clean contours (holes keep opposite winding). */
+/** Stroke every center line, add the dots, and merge everything into clean contours (holes keep opposite winding). */
 export function outline(sk: Skeleton): PathsD {
   const parts: PathsD = [];
   for (const st of sk.strokes) {
@@ -204,7 +207,7 @@ export function buildFont(): { woff: Uint8Array; css: string } {
     const minX = Math.min(...xs);
     const maxX = Math.max(...xs);
     const unicodes = codes.get(key) ?? [];
-    const shape: Shape = { gid: glyphs.length, advance: Math.round(maxX - minX + TRACK), contours: place(paths, TRACK / 2 - minX) };
+    const shape: Shape = { gid: glyphs.length, advance: Math.round(maxX - minX + TRACK), contours: place(paths, TRACK / 2 - minX - PIVOT * SLANT) };
     shapes.push(shape);
     glyphs.push(
       new Glyph({

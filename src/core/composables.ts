@@ -13,14 +13,40 @@ export function useFrame(step: (dt: number) => boolean): () => void {
   };
 }
 
+/**
+ * The back layer reaches 160px past the control so bursts can leave it. Near the right edge of the page that
+ * box would make the whole page scroll sideways, so it is cut at the page edge. Drawing is unaffected: the
+ * engine maps effects through the canvas's real rectangle every frame.
+ */
+function fitToPage(c: HTMLCanvasElement): void {
+  c.style.width = '';
+  const over = c.getBoundingClientRect().right + scrollX - document.documentElement.clientWidth;
+  if (over > 0) c.style.width = `${String(Math.max(0, c.offsetWidth - over))}px`;
+}
+
 /** A canvas inside the component, behind it, that effects can be drawn on. */
 export function useBackLayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>): ShallowRef<Layer | undefined> {
   const layer = shallowRef<Layer>();
+  // shortcut: refits on resize of the window or the control; a control moved by layout around it without resizing keeps its old cut until then
+  let observer: ResizeObserver | undefined;
+  const fit = (): void => {
+    if (canvas.value) fitToPage(canvas.value);
+  };
   onMounted(() => {
-    if (canvas.value) layer.value = createLayer(canvas.value);
+    const c = canvas.value;
+    if (!c) return;
+    layer.value = createLayer(c);
+    fit();
+    addEventListener('resize', fit, { passive: true });
+    if (typeof ResizeObserver !== 'undefined' && c.parentElement) {
+      observer = new ResizeObserver(fit);
+      observer.observe(c.parentElement);
+    }
   });
   onBeforeUnmount(() => {
     if (layer.value) removeLayer(layer.value);
+    removeEventListener('resize', fit);
+    observer?.disconnect();
   });
   return layer;
 }

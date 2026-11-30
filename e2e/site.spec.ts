@@ -67,3 +67,44 @@ test.describe('theme', () => {
     await expect(page.locator('html')).toHaveClass(/dark/);
   });
 });
+
+test.describe('home hero', () => {
+  test.use({ reducedMotion: 'reduce' }); // the menacing glyphs hold still where they are placed
+
+  test('the slanted name is not cut by its gradient', async ({ page }) => {
+    await page.goto('');
+    const fit = await page.locator('.VPHero .name').evaluate(async (el) => {
+      const s = getComputedStyle(el);
+      await document.fonts.load(s.font, el.textContent);
+      const g = document.createElement('canvas').getContext('2d');
+      if (!g) return null;
+      g.font = s.font;
+      // the gradient is painted inside the box only, so the slanted ink must stay within it, padding included
+      const m = g.measureText(el.textContent.trim());
+      return { left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight - m.width, padLeft: parseFloat(s.paddingLeft), padRight: parseFloat(s.paddingRight) };
+    });
+    expect(fit).not.toBeNull();
+    expect(fit?.padLeft).toBeGreaterThanOrEqual(fit?.left ?? Infinity);
+    expect(fit?.padRight).toBeGreaterThanOrEqual(fit?.right ?? Infinity);
+  });
+
+  test('the menacing glyphs keep off the title, tagline and buttons', async ({ page }) => {
+    await page.goto('');
+    const hits = await page.evaluate(() => {
+      const boxes = [...document.querySelectorAll('.VPNavBar, .VPHero .name, .VPHero .text, .VPHero .tagline, .VPHero .actions .VPButton')].map((e) => e.getBoundingClientRect());
+      const hero = document.querySelector('.VPHero')?.getBoundingClientRect();
+      if (!hero) return ['no hero'];
+      return [...document.querySelectorAll<HTMLElement>('.menace span')]
+        .filter((g) => getComputedStyle(g).display !== 'none')
+        .flatMap((g, i) => {
+          // only the part the hero does not clip away can cover anything
+          const r = g.getBoundingClientRect();
+          const a = { left: Math.max(r.left, hero.left), right: Math.min(r.right, hero.right), top: Math.max(r.top, hero.top), bottom: Math.min(r.bottom, hero.bottom) };
+          if (a.left >= a.right || a.top >= a.bottom) return [];
+          return boxes.filter((b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom).map(() => i);
+        });
+    });
+    expect(hits).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  });
+});

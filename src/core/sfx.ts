@@ -14,7 +14,7 @@ const FONT = '"M Udar","Dela Gothic One","Hiragino Sans","Hiragino Kaku Gothic P
 const BASE = 96;
 const baked = new Map<string, HTMLCanvasElement>();
 
-/** Paint a word once per text, style and colour; on screen it then costs one drawImage a frame. */
+/** Paint a word once per text, style and color; on screen it then costs one drawImage a frame. */
 export function paintWord(text: string, style: SfxStyle, ink: string): HTMLCanvasElement {
   const key = `${text}|${style}|${ink}`;
   const hit = baked.get(key);

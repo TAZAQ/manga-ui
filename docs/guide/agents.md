@@ -40,4 +40,4 @@ or copy `skills/vue-manga-ui/` into your agent's skills folder (`~/.claude/skill
 
 ## Working on the kit itself
 
-The repo has an `AGENTS.md` (conventions), a project `.mcp.json`, and contributor skills in `.claude/skills/` (`add-component`, `release`). Decisions and known limits are GitHub issues labelled `note`.
+The repo has an `AGENTS.md` (conventions), a project `.mcp.json`, and contributor skills in `.claude/skills/` (`add-component`, `release`). Decisions and known limits are GitHub issues labeled `note`.

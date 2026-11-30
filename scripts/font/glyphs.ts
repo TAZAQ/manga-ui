@@ -2,8 +2,8 @@
  * Skeletons of "M Udar", the kit's caps-only display face. This file is the font's source:
  * edit a skeleton, run `npm run font`, commit `font/`. `tests/font.test.ts` fails while `font/` is stale.
  *
- * Grid: cap height 0..100, y grows down (0 = cap top, 100 = baseline at the stroke's centre).
- * Each stroke is a centre line, stroked W wide with square ends and mitred corners, then slanted.
+ * Grid: cap height 0..100, y grows down (0 = cap top, 100 = baseline at the stroke's center).
+ * Each stroke is a center line, stroked W wide with square ends and mitered corners, then slanted.
  */
 
 export type Pt = readonly [number, number];
@@ -16,7 +16,7 @@ export interface Stroke {
 }
 export interface Skeleton {
   readonly strokes: readonly Stroke[];
-  /** square dots, by centre */
+  /** square dots, by center */
   readonly dots?: readonly Pt[];
   /** dot side when not DOT */
   readonly dot?: number;

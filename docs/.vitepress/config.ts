@@ -42,10 +42,6 @@ export default defineConfig({
     socialLinks: [{ icon: 'github', link: 'https://github.com/TAZAQ/manga-ui' }],
     search: { provider: 'local' },
     editLink: { pattern: 'https://github.com/TAZAQ/manga-ui/edit/main/docs/:path' },
-    footer: {
-      message: '<a href="https://github.com/finktheartist/sakuga-vfx">Sakuga VFX</a>',
-      copyright: 'ゴゴゴゴ',
-    },
   },
   vite: {
     resolve: { alias: { 'vue-manga-ui': fileURLToPath(new URL('../../src/index.ts', import.meta.url)) } },

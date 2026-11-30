@@ -86,7 +86,7 @@ describe('math', () => {
 });
 
 describe('effects', () => {
-  it('letters in the lettering ink, not the text colour, so a dark theme keeps SFX dark', () => {
+  it('letters in the lettering ink, not the text color, so a dark theme keeps SFX dark', () => {
     const root = document.documentElement.style;
     root.setProperty('--m-ink', '#f1edff');
     root.setProperty('--m-fx-ink', '#1d1a4a');

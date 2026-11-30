@@ -1,6 +1,6 @@
 # Theming
 
-Every colour and size is a CSS variable with the `--m-` prefix. Defaults are declared with `:where(:root)`, so any value you set on `:root` wins without `!important`.
+Every color and size is a CSS variable with the `--m-` prefix. Defaults are declared with `:where(:root)`, so any value you set on `:root` wins without `!important`.
 
 ```css
 :root {
@@ -51,4 +51,4 @@ The dark values pass WCAG AA for text: ink on card 13.6:1, dimmed text on card 7
 }
 ```
 
-Effects read `<html>`, so on a page whose `<html>` is light, a dark section still gets light-theme effect colours.
+Effects read `<html>`, so on a page whose `<html>` is light, a dark section still gets light-theme effect colors.

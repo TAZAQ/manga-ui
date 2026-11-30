@@ -22,6 +22,7 @@ Vue 3 component kit (`<m-*>`) whose controls react like anime: springs, drawn ca
 - Effects take **page** coordinates (`at(el)`), so they scroll with the page. Read model values you just wrote from a local variable: `defineModel` returns the old value until the parent re-renders.
 - Strictest TS (`exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `strictTemplates`, `fallthroughAttributes`) and `typescript-eslint` strictTypeChecked. Fix types; never silence a rule inline.
 - Bug fix ⇒ regression test in the same commit, proven red on the old code.
+- American English in code, comments, docs and commits: color, center, behavior, gray, -ize, labeled.
 - Imports inside `src/` are extensionless (they end up in the published `.d.ts`); tests and scripts import with `.ts`.
 
 ## Notes and planning

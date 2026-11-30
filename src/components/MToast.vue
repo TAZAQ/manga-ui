@@ -38,7 +38,7 @@ const wakeUp = useFrame((dt) => {
   style.value = { '--x': Math.max(0, px).toFixed(4), '--sx': String(1 + Math.min(1.2, Math.abs(x.v) * 0.18)), '--sc': sc.toFixed(4) };
   if (!landed && px < 0.03 && root.value && card.value) {
     landed = true;
-    // where the card comes to rest: the wrapper is never transformed and centres the card; the card itself is still smeared
+    // where the card comes to rest: the wrapper is never transformed and centers the card; the card itself is still smeared
     const c = { ...at(root.value), w: card.value.offsetWidth, h: card.value.offsetHeight };
     puff(c.x - c.w / 2, c.y + c.h / 2, { size: 9, n: 4, vx: -30, vy: -12, life: 0.7 });
     puff(c.x + c.w / 2, c.y + c.h / 2, { size: 9, n: 4, vx: 30, vy: -12, life: 0.7 });

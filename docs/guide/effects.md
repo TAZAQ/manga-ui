@@ -12,7 +12,7 @@ Everything the components throw is exported, so your own elements can hit just a
 import { at, burst, puff, sfx } from 'vue-manga-ui';
 
 function onLike(e: MouseEvent) {
-  const c = at(e.currentTarget as Element); // page coordinates of the element's centre
+  const c = at(e.currentTarget as Element); // page coordinates of the element's center
   burst(c.x, c.y, { r: 60 });
   puff(c.x - 30, c.y + 10, { vx: -40 });
   sfx('don', c.x, c.y - 60, { size: 56 });

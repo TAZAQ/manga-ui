@@ -1,7 +1,7 @@
 import { wake } from './clock';
 import { TAU, clamp, easeBack, easeIn, easeOut, lerp, rnd } from './math';
 
-/** Colours effects are drawn with. Read from the `--m-fx-*` CSS variables on `<html>` when an effect starts. */
+/** Colors effects are drawn with. Read from the `--m-fx-*` CSS variables on `<html>` when an effect starts. */
 export interface Palette {
   fill: string;
   shade: string;

@@ -44,4 +44,4 @@ import 'vue-manga-ui/font.css'; // 16 KB WOFF, loaded only when text on the page
 
 ## Changing a letter
 
-The font's source is `scripts/font/glyphs.ts`: each glyph is a list of centre lines on a 100-unit cap grid. Edit a skeleton, run `npm run font`, and commit `font/`. `tests/font.test.ts` fails while the committed font is stale, and checks that every character is drawn and fits the line.
+The font's source is `scripts/font/glyphs.ts`: each glyph is a list of center lines on a 100-unit cap grid. Edit a skeleton, run `npm run font`, and commit `font/`. `tests/font.test.ts` fails while the committed font is stale, and checks that every character is drawn and fits the line.
