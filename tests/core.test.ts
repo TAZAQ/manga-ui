@@ -1,0 +1,152 @@
+import { describe, expect, it, vi } from 'vitest';
+import { advance, clock, later, sleep, wake } from '../src/core/clock.ts';
+import { burst, liveEffects, puff, shards, slash, sparkle, speedLines, splash, ticks, wobble } from '../src/core/fx.ts';
+import { clamp, easeBack, easeIn, easeOut, lerp, rnd, setSeed } from '../src/core/math.ts';
+import { paintWord, sfx } from '../src/core/sfx.ts';
+import { Spring } from '../src/core/spring.ts';
+import { calls, run } from './setup.ts';
+
+describe('Spring', () => {
+  it('overshoots its target and then settles on it', () => {
+    const s = new Spring(0, 300, 12);
+    s.to = 1;
+    let peak = 0;
+    for (let i = 0; i < 240; i++) peak = Math.max(peak, s.step(1 / 60));
+    expect(peak).toBeGreaterThan(1);
+    expect(s.settled).toBe(true);
+    expect(s.x).toBeCloseTo(1, 3);
+  });
+  it('lands exactly on its target once settled', () => {
+    const s = new Spring(0, 520, 14);
+    s.to = 1;
+    for (let i = 0; i < 300 && !s.settled; i++) s.step(1 / 60);
+    expect(s.x).toBe(1);
+    expect(s.v).toBe(0);
+  });
+  it('ignores non-positive and NaN steps', () => {
+    const s = new Spring(2);
+    s.to = 5;
+    expect(s.step(0)).toBe(2);
+    expect(s.step(Number.NaN)).toBe(2);
+  });
+  it('set() jumps with no motion', () => {
+    const s = new Spring(0);
+    s.v = 9;
+    s.set(3);
+    expect([s.x, s.to, s.v, s.settled]).toEqual([3, 3, 0, true]);
+  });
+});
+
+describe('clock', () => {
+  it('runs timers in time order on the shared clock', () => {
+    const seen: string[] = [];
+    later(50, () => seen.push('b'));
+    later(10, () => seen.push('a'));
+    advance(0.02);
+    expect(seen).toEqual(['a']);
+    advance(0.05);
+    expect(seen).toEqual(['a', 'b']);
+  });
+  it('drops a frame callback once it reports idle, until woken again', () => {
+    let n = 0;
+    const fn = (): boolean => ++n < 3;
+    wake(fn);
+    for (let i = 0; i < 5; i++) advance(0.016);
+    expect(n).toBe(3);
+    wake(fn);
+    advance(0.016);
+    expect(n).toBe(4);
+    sleep(fn);
+    advance(0.016);
+    expect(n).toBe(4);
+  });
+  it('reports busy while something is pending', () => {
+    run(3);
+    expect(clock.busy).toBe(false);
+    later(10, () => undefined);
+    expect(clock.busy).toBe(true);
+  });
+});
+
+describe('math', () => {
+  it('is deterministic under a seed', () => {
+    setSeed(42);
+    const a = [rnd(), rnd(5), rnd(2, 3)];
+    setSeed(42);
+    expect([rnd(), rnd(5), rnd(2, 3)]).toEqual(a);
+    expect(a[2]).toBeGreaterThanOrEqual(2);
+    expect(a[2]).toBeLessThan(3);
+  });
+  it('eases and clamps', () => {
+    expect([clamp(-1), clamp(2), clamp(5, 0, 10)]).toEqual([0, 1, 5]);
+    expect(lerp(10, 20, 0.5)).toBe(15);
+    for (const f of [easeIn, easeOut, easeBack]) expect([f(0), f(1)].map((v) => Math.round(v * 1e6) / 1e6)).toEqual([0, 1]);
+    expect(Math.max(...Array.from({ length: 50 }, (_, i) => easeBack(i / 49)))).toBeGreaterThan(1);
+  });
+});
+
+describe('effects', () => {
+  const all = [
+    () => {
+      puff(10, 10);
+    },
+    () => {
+      burst(10, 10);
+    },
+    () => {
+      shards(10, 10);
+    },
+    () => {
+      splash(10, 10);
+    },
+    () => {
+      slash(10, 10);
+    },
+    () => {
+      speedLines(10, 10);
+    },
+    () => {
+      ticks(10, 10);
+    },
+    () => {
+      wobble(10, 10, { dir: -1 });
+    },
+    () => {
+      sparkle(10, 10);
+    },
+    () => {
+      sfx('don', 10, 10, { style: 'hollow' });
+    },
+    () => {
+      sfx('custom!', 10, 10, { style: 'dotted' });
+    },
+  ];
+  it.each(all.map((f, i) => [i, f]))('effect #%i draws and then dies', (_i, f) => {
+    f();
+    expect(liveEffects()).toBeGreaterThan(0);
+    run(0.2);
+    expect(calls.length).toBeGreaterThan(0);
+    run(2);
+    expect(liveEffects()).toBe(0);
+  });
+  it('creates one shared fixed canvas over the page, hidden from assistive tech', () => {
+    puff(0, 0);
+    const c = document.querySelectorAll('canvas.m-fx');
+    expect(c).toHaveLength(1);
+    expect(c[0]?.getAttribute('aria-hidden')).toBe('true');
+  });
+  it('draws nothing when the user prefers reduced motion', () => {
+    const spy = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+    vi.resetModules();
+    return import('../src/core/fx.ts').then((fresh) => {
+      fresh.burst(0, 0);
+      fresh.puff(0, 0);
+      expect(fresh.liveEffects()).toBe(0);
+      spy.mockRestore();
+    });
+  });
+  it('bakes each word once', () => {
+    expect(paintWord('ドン!', 'solid', '#000')).toBe(paintWord('ドン!', 'solid', '#000'));
+    expect(paintWord('ドン!', 'solid', '#000')).not.toBe(paintWord('ドン!', 'hollow', '#000'));
+  });
+});

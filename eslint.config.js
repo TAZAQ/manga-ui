@@ -43,4 +43,8 @@ export default defineConfig(
     files: ['scripts/**', 'mcp/**', 'e2e/**', '*.config.*'],
     rules: { 'no-console': 'off' },
   },
+  {
+    files: ['tests/**'],
+    rules: { 'vue/one-component-per-file': 'off' },
+  },
 );

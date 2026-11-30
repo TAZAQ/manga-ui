@@ -21,6 +21,7 @@ export class Spring {
       this.v += (-this.k * (this.x - this.to) - this.d * this.v) * h;
       this.x += this.v * h;
     }
+    if (this.settled) this.set(this.to); // land exactly, so styles don't keep a 1.0007 residue
     return this.x;
   }
 

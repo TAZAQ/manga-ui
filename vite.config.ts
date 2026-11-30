@@ -12,6 +12,7 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     include: ['tests/**/*.test.ts'],
+    setupFiles: ['tests/setup.ts'],
     coverage: {
       include: ['src/**'],
       thresholds: { lines: 80, functions: 80, branches: 70, statements: 80 },
