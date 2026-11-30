@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 async function session(requests: object[]): Promise<{ id: number; result?: Record<string, unknown>; error?: { code: number } }[]> {
   // the meta `npm test` just generated (pretest), not a dist/ left over from an older build
   const meta = new URL('../docs/public/meta.json', import.meta.url).pathname;
-  const p = spawn(process.execPath, [new URL('../mcp/server.js', import.meta.url).pathname], { env: { ...process.env, MANGA_VFX_META: meta } });
+  const p = spawn(process.execPath, [new URL('../mcp/server.js', import.meta.url).pathname], { env: { ...process.env, MANGA_UI_META: meta } });
   let out = '';
   p.stdout.on('data', (d: Buffer) => (out += d.toString()));
   p.stdin.end(requests.map((r) => JSON.stringify({ jsonrpc: '2.0', ...r })).join('\n') + '\nnot json\n');

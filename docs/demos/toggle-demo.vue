@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MToggle } from 'manga-vfx-ui';
+import { MToggle } from 'vue-manga-ui';
 
 const on = ref(false);
 </script>

@@ -22,7 +22,7 @@ Every colour and size is a CSS variable with the `--m-` prefix. Defaults are dec
 | `--m-r` | `15px` | corner radius |
 | `--m-bw` | `3.2px` | border width |
 | `--m-sh` | `6px 7px 0 var(--m-soft)` | shadow |
-| `--m-font` / `--m-font-display` | system stack / `"M Udar"`, then system | body / display type ([M Udar](/guide/font) needs `manga-vfx-ui/font.css`) |
+| `--m-font` / `--m-font-display` | system stack / `"M Udar"`, then system | body / display type ([M Udar](/guide/font) needs `vue-manga-ui/font.css`) |
 | `--m-fx-fill` / `--m-fx-shade` / `--m-fx-line` | white / lavender / violet | two-tone effects on the canvas |
 | `--m-fx-ink` | `#1d1a4a` | sound-effect lettering; stays dark in the dark theme, like manga ink |
 

@@ -6,8 +6,8 @@ import { defineConfig } from 'vitepress';
 const meta = JSON.parse(readFileSync(new URL('../public/meta.json', import.meta.url), 'utf8')) as { components: { name: string; slug: string }[] };
 
 export default defineConfig({
-  base: '/manga-vfx-ui-kit/',
-  title: 'Manga VFX UI',
+  base: '/manga-ui/',
+  title: 'Manga UI',
   description: 'Vue 3 controls that react like anime: springs, impact bursts and manga sound-effect lettering.',
   // follows the system until the reader flips the switch in the nav; their choice is remembered
   appearance: true,
@@ -39,15 +39,15 @@ export default defineConfig({
       },
       { text: 'Components', items: meta.components.map((c) => ({ text: c.name, link: `/components/${c.slug}` })) },
     ],
-    socialLinks: [{ icon: 'github', link: 'https://github.com/TAZAQ/manga-vfx-ui-kit' }],
+    socialLinks: [{ icon: 'github', link: 'https://github.com/TAZAQ/manga-ui' }],
     search: { provider: 'local' },
-    editLink: { pattern: 'https://github.com/TAZAQ/manga-vfx-ui-kit/edit/main/docs/:path' },
+    editLink: { pattern: 'https://github.com/TAZAQ/manga-ui/edit/main/docs/:path' },
     footer: {
       message: '<a href="https://github.com/finktheartist/sakuga-vfx">Sakuga VFX</a>',
       copyright: 'ゴゴゴゴ',
     },
   },
   vite: {
-    resolve: { alias: { 'manga-vfx-ui': fileURLToPath(new URL('../../src/index.ts', import.meta.url)) } },
+    resolve: { alias: { 'vue-manga-ui': fileURLToPath(new URL('../../src/index.ts', import.meta.url)) } },
   },
 });

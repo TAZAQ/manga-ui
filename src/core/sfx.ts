@@ -8,7 +8,7 @@ export type Word = keyof typeof WORDS;
 /** solid: ink letters with a white edge. hollow: white letters with an ink edge. dotted: screentone letters. */
 export type SfxStyle = 'solid' | 'hollow' | 'dotted';
 
-// "M Udar" (manga-vfx-ui/font.css) draws Latin and Cyrillic; kana falls through to "Dela Gothic One" when the page loads it (the docs do).
+// "M Udar" (vue-manga-ui/font.css) draws Latin and Cyrillic; kana falls through to "Dela Gothic One" when the page loads it (the docs do).
 // shortcut: otherwise relies on a system CJK font (present on macOS, Windows, most Linux desktops); ship a subset webfont if a target lacks one
 const FONT = '"M Udar","Dela Gothic One","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif';
 const BASE = 96;

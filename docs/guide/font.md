@@ -3,7 +3,7 @@
 *M Udar* (Russian for "a hit") is the kit's own display face: heavy, slanted 12°, square ends, sharp corners. It covers Latin and Cyrillic capitals, digits and the punctuation sound effects need. The kit draws it from stroke skeletons, so every letter shares one stroke width and one angle.
 
 ```ts
-import 'manga-vfx-ui/font.css'; // 16 KB WOFF, loaded only when text on the page needs it
+import 'vue-manga-ui/font.css'; // 16 KB WOFF, loaded only when text on the page needs it
 ```
 
 `--m-font-display` lists it first, so buttons, tabs, toasts and tooltips switch to it as soon as the stylesheet is imported. Canvas lettering (`sfx()`) uses it for Latin and Cyrillic words.

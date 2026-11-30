@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
-import { MButton, type ButtonExpose } from 'manga-vfx-ui';
+import { MButton, type ButtonExpose } from 'vue-manga-ui';
 
 const save = useTemplateRef<ButtonExpose>('save');
 function onSave(): void {

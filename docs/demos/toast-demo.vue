@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
-import { MButton, MToast, type ToastExpose } from 'manga-vfx-ui';
+import { MButton, MToast, type ToastExpose } from 'vue-manga-ui';
 
 const toast = useTemplateRef<ToastExpose>('toast');
 </script>

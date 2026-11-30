@@ -226,7 +226,7 @@ export function buildFont(): { woff: Uint8Array; css: string } {
     glyphs,
     createdTimestamp: CREATED,
     license: 'MIT',
-    description: 'Caps-only slanted display face of manga-vfx-ui: Latin and Cyrillic, lowercase draws capitals.',
+    description: 'Caps-only slanted display face of vue-manga-ui: Latin and Cyrillic, lowercase draws capitals.',
     version: '1.0',
   });
   // two straight stems side by side set the density every other pair is pulled to

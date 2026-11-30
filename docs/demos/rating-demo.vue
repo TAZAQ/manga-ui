@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MRating } from 'manga-vfx-ui';
+import { MRating } from 'vue-manga-ui';
 
 const stars = ref(0);
 </script>

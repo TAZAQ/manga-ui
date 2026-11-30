@@ -9,7 +9,7 @@ Everything the components throw is exported, so your own elements can hit just a
 <div class="m-stage"><ClientOnly><Playground /></ClientOnly></div>
 
 ```ts
-import { at, burst, puff, sfx } from 'manga-vfx-ui';
+import { at, burst, puff, sfx } from 'vue-manga-ui';
 
 function onLike(e: MouseEvent) {
   const c = at(e.currentTarget as Element); // page coordinates of the element's centre

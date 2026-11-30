@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: !!process.env['CI'],
   retries: process.env['CI'] ? 1 : 0,
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:4173/manga-vfx-ui-kit/', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://localhost:4173/manga-ui/', trace: 'retain-on-failure' },
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   projects: [
@@ -19,7 +19,7 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run docs:build && npx vitepress preview docs --port 4173',
-    url: 'http://localhost:4173/manga-vfx-ui-kit/',
+    url: 'http://localhost:4173/manga-ui/',
     reuseExistingServer: !process.env['CI'],
     timeout: 180_000,
   },

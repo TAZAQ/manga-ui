@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [vue()],
   build: {
-    lib: { entry: fileURLToPath(new URL('src/index.ts', import.meta.url)), formats: ['es'], fileName: 'manga-vfx-ui', cssFileName: 'manga-vfx-ui' },
+    lib: { entry: fileURLToPath(new URL('src/index.ts', import.meta.url)), formats: ['es'], fileName: 'vue-manga-ui', cssFileName: 'vue-manga-ui' },
     rolldownOptions: { external: ['vue'] },
     sourcemap: true,
   },

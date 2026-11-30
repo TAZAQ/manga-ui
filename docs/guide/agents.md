@@ -6,9 +6,9 @@ This kit is written agent-first: everything an agent needs is generated from the
 |---|---|
 | Index of the kit | [`/llms.txt`](/llms.txt) |
 | Every API and example in one file | [`/llms-full.txt`](/llms-full.txt) |
-| Machine-readable API (props, events, slots, exposed, tokens, demos) | [`/meta.json`](/meta.json), also `node_modules/manga-vfx-ui/dist/meta.json` |
-| MCP server | `manga-vfx-ui-mcp` bin in the package |
-| Skill | `skills/manga-vfx-ui/SKILL.md` in the repo and the package |
+| Machine-readable API (props, events, slots, exposed, tokens, demos) | [`/meta.json`](/meta.json), also `node_modules/vue-manga-ui/dist/meta.json` |
+| MCP server | `vue-manga-ui-mcp` bin in the package |
+| Skill | `skills/vue-manga-ui/SKILL.md` in the repo and the package |
 
 ## MCP server
 
@@ -17,7 +17,7 @@ Zero dependencies, stdio. Tools: `list_components`, `get_component { name }` (ac
 Claude Code:
 
 ```sh
-claude mcp add manga-vfx-ui -- npx -y -p github:TAZAQ/manga-vfx-ui-kit manga-vfx-ui-mcp
+claude mcp add vue-manga-ui -- npx -y -p github:TAZAQ/manga-ui vue-manga-ui-mcp
 ```
 
 Any MCP client (`.mcp.json` / `mcp.json`):
@@ -25,7 +25,7 @@ Any MCP client (`.mcp.json` / `mcp.json`):
 ```json
 {
   "mcpServers": {
-    "manga-vfx-ui": { "command": "npx", "args": ["-y", "-p", "manga-vfx-ui", "manga-vfx-ui-mcp"] }
+    "vue-manga-ui": { "command": "npx", "args": ["-y", "-p", "vue-manga-ui", "vue-manga-ui-mcp"] }
   }
 }
 ```
@@ -33,10 +33,10 @@ Any MCP client (`.mcp.json` / `mcp.json`):
 ## Skill
 
 ```sh
-npx skills add TAZAQ/manga-vfx-ui-kit
+npx skills add TAZAQ/manga-ui
 ```
 
-or copy `skills/manga-vfx-ui/` into your agent's skills folder (`~/.claude/skills/` for Claude Code). It tells the agent to look the API up first, wire the components in with `v-model` and native forms, and use the exported effects for custom elements.
+or copy `skills/vue-manga-ui/` into your agent's skills folder (`~/.claude/skills/` for Claude Code). It tells the agent to look the API up first, wire the components in with `v-model` and native forms, and use the exported effects for custom elements.
 
 ## Working on the kit itself
 

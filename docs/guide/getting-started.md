@@ -2,11 +2,10 @@
 
 ## Install
 
-The kit is released on GitHub (not npm). Pick a release tarball or install straight from the repo:
+The kit is released on GitHub (not npm). Install straight from the repo, or pick a tarball from [the releases](https://github.com/TAZAQ/manga-ui/releases):
 
 ```sh
-# a release (recommended): see https://github.com/TAZAQ/manga-vfx-ui-kit/releases
-npm i https://github.com/TAZAQ/manga-vfx-ui-kit/releases/download/v0.1.0/manga-vfx-ui-0.1.0.tgz
+npm i github:TAZAQ/manga-ui
 ```
 
 `vue@^3.5` is the only peer dependency. There are no runtime dependencies.
@@ -17,19 +16,19 @@ All at once — then use `<m-button>`, `<m-toggle>` … in any template:
 
 ```ts
 import { createApp } from 'vue';
-import MangaVfx from 'manga-vfx-ui';
-import 'manga-vfx-ui/style.css';
+import MangaUi from 'vue-manga-ui';
+import 'vue-manga-ui/style.css';
 import App from './App.vue';
 
-createApp(App).use(MangaVfx).mount('#app');
+createApp(App).use(MangaUi).mount('#app');
 ```
 
 Or import only what you use (tree-shakes):
 
 ```vue
 <script setup lang="ts">
-import { MButton } from 'manga-vfx-ui';
-import 'manga-vfx-ui/style.css';
+import { MButton } from 'vue-manga-ui';
+import 'vue-manga-ui/style.css';
 </script>
 
 <template>
@@ -42,7 +41,7 @@ import 'manga-vfx-ui/style.css';
 The kit's display type (buttons, tabs, toasts, lettering) is drawn in **M Udar**, the kit's own slanted caps face for Latin and Cyrillic. It ships as a separate stylesheet with a 16 KB font, so pages that skip it keep the system fonts:
 
 ```ts
-import 'manga-vfx-ui/font.css';
+import 'vue-manga-ui/font.css';
 ```
 
 See [the M Udar font](/guide/font) for the full character set.

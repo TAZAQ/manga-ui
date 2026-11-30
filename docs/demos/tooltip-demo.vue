@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MTooltip } from 'manga-vfx-ui';
+import { MTooltip } from 'vue-manga-ui';
 </script>
 
 <template>

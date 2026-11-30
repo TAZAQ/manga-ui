@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue';
-import { MButton, MCheckbox, MRating, MSlider, MToast, MToggle, MTooltip } from 'manga-vfx-ui';
+import { MButton, MCheckbox, MRating, MSlider, MToast, MToggle, MTooltip } from 'vue-manga-ui';
 
 const on = ref(true);
 const power = ref(70);

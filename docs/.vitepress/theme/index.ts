@@ -1,6 +1,6 @@
 import DefaultTheme from 'vitepress/theme';
 import type { Theme } from 'vitepress';
-import MangaVfx, * as core from 'manga-vfx-ui';
+import MangaUi, * as core from 'vue-manga-ui';
 import MangaLayout from './MangaLayout.vue';
 import '../../../font/m-udar.css';
 import './jojo.css';
@@ -16,7 +16,7 @@ export default {
   extends: DefaultTheme,
   Layout: MangaLayout,
   enhanceApp({ app }) {
-    app.use(MangaVfx);
+    app.use(MangaUi);
     if (typeof window !== 'undefined') window.mangaFx = core;
   },
 } satisfies Theme;

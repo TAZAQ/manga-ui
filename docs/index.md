@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: MANGA VFX UI
+  name: MANGA UI
   text: UI that hits back.
   tagline: Vue 3 controls that squash, overshoot and hit back with drawn smoke, impact bursts, slashes and ドン! lettering. Zero runtime dependencies.
   image:

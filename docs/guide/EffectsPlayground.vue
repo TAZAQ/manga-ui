@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { at, burst, puff, shards, slash, sparkle, speedLines, splash, sfx, ticks, wobble } from 'manga-vfx-ui';
-import { MButton } from 'manga-vfx-ui';
+import { at, burst, puff, shards, slash, sparkle, speedLines, splash, sfx, ticks, wobble } from 'vue-manga-ui';
+import { MButton } from 'vue-manga-ui';
 
 const effects: Record<string, (x: number, y: number) => void> = {
   burst: (x, y) => {

@@ -132,19 +132,19 @@ const tokens = [...block(/:where\(:root\)\s*\{([^}]*)\}/)].map(([name, value]) =
   const night = dark.get(name);
   return night === undefined ? { name, value } : { name, value, dark: night };
 });
-const meta = { name: 'manga-vfx-ui', version: pkg.version, site: SITE, tokens, components: apis };
+const meta = { name: 'vue-manga-ui', version: pkg.version, site: SITE, tokens, components: apis };
 const json = JSON.stringify(meta, null, 2);
 writeFileSync(`${root}docs/public/meta.json`, json);
 if (process.argv.includes('--dist')) writeFileSync(`${root}dist/meta.json`, json);
 
-const intro = `# manga-vfx-ui
+const intro = `# vue-manga-ui
 
 > Vue 3 UI controls that react like anime: squash and overshoot on springs, drawn effects (smoke, impact bursts, slashes, splashes) and manga sound-effect lettering on one canvas over the page. Zero runtime dependencies (vue is a peer). Inspired by Sakuga VFX (https://github.com/finktheartist/sakuga-vfx).
 
-Install: \`npm i github:TAZAQ/manga-vfx-ui-kit\` or a tarball from https://github.com/TAZAQ/manga-vfx-ui-kit/releases
-Use: \`import MangaVfx from 'manga-vfx-ui'; import 'manga-vfx-ui/style.css'; app.use(MangaVfx)\` then \`<m-button>\` etc., or import \`{ MButton }\` directly.
+Install: \`npm i github:TAZAQ/manga-ui\` or a tarball from https://github.com/TAZAQ/manga-ui/releases
+Use: \`import MangaUi from 'vue-manga-ui'; import 'vue-manga-ui/style.css'; app.use(MangaUi)\` then \`<m-button>\` etc., or import \`{ MButton }\` directly.
 Theme: override \`--m-*\` CSS variables on :root (\`--m-acc\`, \`--m-pri\`, \`--m-ink\`, \`--m-fx-line\` ...). Effects switch off under prefers-reduced-motion.
-Machine-readable API: ${SITE}meta.json · MCP server: \`npx -p manga-vfx-ui manga-vfx-ui-mcp\`
+Machine-readable API: ${SITE}meta.json · MCP server: \`npx -p vue-manga-ui vue-manga-ui-mcp\`
 `;
 writeFileSync(
   `${root}docs/public/llms.txt`,

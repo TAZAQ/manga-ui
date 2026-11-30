@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MTabs } from 'manga-vfx-ui';
+import { MTabs } from 'vue-manga-ui';
 
 const tab = ref(0);
 </script>

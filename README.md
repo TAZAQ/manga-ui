@@ -1,8 +1,8 @@
-# Manga VFX UI
+# Manga UI
 
 **Vue 3 UI controls that react like anime.** At rest they are plain. Use one and it squashes and overshoots on springs and throws drawn effects around itself: smoke puffs, impact bursts, crystal shards, slashes, splashes and manga sound-effect lettering (ドン!, カチッ, ズザッ, ポン, ゴゴゴ).
 
-📖 **Docs & live demos:** https://tazaq.github.io/manga-vfx-ui-kit/
+📖 **Docs & live demos:** https://tazaq.github.io/manga-ui/
 
 > **Inspired by [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx)** by Justin Finkelman ([gallery](https://sakuga-vfx.vercel.app/gallery/), MIT). The original is a set of vanilla Web Components; this is a from-scratch Vue 3 + TypeScript re-implementation of the idea with its own engine, `m-*` naming and code-drawn lettering. All credit for the concept and the look goes to the original.
 
@@ -27,24 +27,23 @@
 Releases are published on GitHub, not npm:
 
 ```sh
-npm i https://github.com/TAZAQ/manga-vfx-ui-kit/releases/download/v0.1.0/manga-vfx-ui-0.1.0.tgz
-# or the latest main:
-npm i github:TAZAQ/manga-vfx-ui-kit
+npm i github:TAZAQ/manga-ui
+# or a release tarball: https://github.com/TAZAQ/manga-ui/releases
 ```
 
 ```ts
 import { createApp } from 'vue';
-import MangaVfx from 'manga-vfx-ui';
-import 'manga-vfx-ui/style.css';
-import 'manga-vfx-ui/font.css'; // optional: M Udar, the kit's own caps face (Latin + Cyrillic, 16 KB)
+import MangaUi from 'vue-manga-ui';
+import 'vue-manga-ui/style.css';
+import 'vue-manga-ui/font.css'; // optional: M Udar, the kit's own caps face (Latin + Cyrillic, 16 KB)
 
-createApp(App).use(MangaVfx).mount('#app'); // <m-button>, <m-toggle> … everywhere
+createApp(App).use(MangaUi).mount('#app'); // <m-button>, <m-toggle> … everywhere
 ```
 
 ```vue
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MToggle } from 'manga-vfx-ui';
+import { MToggle } from 'vue-manga-ui';
 const on = ref(false);
 </script>
 
@@ -60,7 +59,7 @@ const on = ref(false);
 
 ## For agents
 
-Agent-first by design: [`llms.txt`](https://tazaq.github.io/manga-vfx-ui-kit/llms.txt), a generated [`meta.json`](https://tazaq.github.io/manga-vfx-ui-kit/meta.json), a zero-dependency **MCP server** (`manga-vfx-ui-mcp` bin) and a **skill** (`npx skills add TAZAQ/manga-vfx-ui-kit`). See [For agents](https://tazaq.github.io/manga-vfx-ui-kit/guide/agents). Contributors: start at [`AGENTS.md`](AGENTS.md).
+Agent-first by design: [`llms.txt`](https://tazaq.github.io/manga-ui/llms.txt), a generated [`meta.json`](https://tazaq.github.io/manga-ui/meta.json), a zero-dependency **MCP server** (`vue-manga-ui-mcp` bin) and a **skill** (`npx skills add TAZAQ/manga-ui`). See [For agents](https://tazaq.github.io/manga-ui/guide/agents). Contributors: start at [`AGENTS.md`](AGENTS.md).
 
 ## Development
 
@@ -73,7 +72,7 @@ npm run test:e2e:docker # same in the Playwright image, plus visual snapshots
 npm run test:pack       # install the packed tarball into a fresh app, typecheck and build it
 ```
 
-Notes, decisions and known limits are tracked as [issues](https://github.com/TAZAQ/manga-vfx-ui-kit/issues) on the [project board](https://github.com/users/TAZAQ/projects/2).
+Notes, decisions and known limits are tracked as [issues](https://github.com/TAZAQ/manga-ui/issues) on the [project board](https://github.com/users/TAZAQ/projects/2).
 
 ## License
 

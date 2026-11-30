@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MInput } from 'manga-vfx-ui';
+import { MInput } from 'vue-manga-ui';
 
 const name = ref('');
 </script>

@@ -20,12 +20,12 @@ export * from './core/index';
 const components = { MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip };
 
 /** Registers every component globally, so templates can use `<m-button>` and friends. */
-export const MangaVfx: Plugin = {
+export const MangaUi: Plugin = {
   install(app: App) {
     for (const [name, c] of Object.entries(components)) app.component(name, c);
   },
 };
-export default MangaVfx;
+export default MangaUi;
 
 declare module 'vue' {
   export interface GlobalComponents {

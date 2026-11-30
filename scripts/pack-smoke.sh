@@ -15,7 +15,7 @@ mkdir src
 cat > src/App.vue <<'VUE'
 <script setup lang="ts">
 import { ref, useTemplateRef } from 'vue';
-import { MButton, burst, type ButtonExpose } from 'manga-vfx-ui';
+import { MButton, burst, type ButtonExpose } from 'vue-manga-ui';
 const on = ref(false);
 const n = ref(3);
 const btn = useTemplateRef<ButtonExpose>('btn');
@@ -29,11 +29,11 @@ burst(0, 0, { r: 10 });
 VUE
 cat > src/main.ts <<'TS'
 import { createApp } from 'vue';
-import MangaVfx from 'manga-vfx-ui';
-import 'manga-vfx-ui/style.css';
-import 'manga-vfx-ui/font.css';
+import MangaUi from 'vue-manga-ui';
+import 'vue-manga-ui/style.css';
+import 'vue-manga-ui/font.css';
 import App from './App.vue';
-createApp(App).use(MangaVfx).mount('#app');
+createApp(App).use(MangaUi).mount('#app');
 TS
 cat > tsconfig.json <<'JSON'
 { "compilerOptions": { "strict": true, "module": "ESNext", "moduleResolution": "Bundler", "target": "ES2022", "lib": ["ES2022", "DOM"], "types": ["vite/client"], "noEmit": true, "skipLibCheck": false }, "vueCompilerOptions": { "strictTemplates": true }, "include": ["src"] }
@@ -42,7 +42,7 @@ echo '<div id="app"></div><script type="module" src="/src/main.ts"></script>' > 
 echo "import vue from '@vitejs/plugin-vue'; export default { plugins: [vue()] };" > vite.config.js
 npx vue-tsc --noEmit
 npx vite build --logLevel warn
-test -f node_modules/manga-vfx-ui/dist/meta.json
+test -f node_modules/vue-manga-ui/dist/meta.json
 ls dist/assets/*.woff >/dev/null # font.css resolved and the font was bundled
-echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx --no -p manga-vfx-ui manga-vfx-ui-mcp | grep -q get_component
+echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | npx --no -p vue-manga-ui vue-manga-ui-mcp | grep -q get_component
 echo "pack smoke: OK ($tgz)"

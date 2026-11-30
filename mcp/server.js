@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// MCP server for manga-vfx-ui: lets a coding agent look up components, props, events, slots, theming tokens and examples.
+// MCP server for vue-manga-ui: lets a coding agent look up components, props, events, slots, theming tokens and examples.
 // Zero dependencies: MCP over stdio is newline-delimited JSON-RPC 2.0. Data comes from meta.json, generated from the
-// component sources by scripts/gen-meta.ts. Run: npx -p manga-vfx-ui manga-vfx-ui-mcp
+// component sources by scripts/gen-meta.ts. Run: npx -p vue-manga-ui vue-manga-ui-mcp
 import { existsSync, readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 
@@ -9,10 +9,10 @@ import { createInterface } from 'node:readline';
 /** @typedef {{ name: string, tag: string, slug: string, description: string, props: Item[], events: Item[], slots: Item[], exposed: Item[], demo: string }} Component */
 /** @typedef {{ name: string, version: string, site: string, tokens: { name: string, value: string, dark?: string }[], components: Component[] }} Meta */
 
-const candidates = [process.env['MANGA_VFX_META'], new URL('../dist/meta.json', import.meta.url).pathname, new URL('../docs/public/meta.json', import.meta.url).pathname];
+const candidates = [process.env['MANGA_UI_META'], new URL('../dist/meta.json', import.meta.url).pathname, new URL('../docs/public/meta.json', import.meta.url).pathname];
 const metaPath = candidates.find((p) => p && existsSync(p));
 if (!metaPath) {
-  console.error('manga-vfx-ui-mcp: meta.json not found; run `npm run docs:gen` (repo) or reinstall the package');
+  console.error('vue-manga-ui-mcp: meta.json not found; run `npm run docs:gen` (repo) or reinstall the package');
   process.exit(1);
 }
 const meta = /** @type {Meta} */ (JSON.parse(readFileSync(metaPath, 'utf8')));
@@ -30,7 +30,7 @@ const find = (q) => {
 /** @type {Record<string, { description: string, inputSchema: object, run: (args: Record<string, unknown>) => string }>} */
 const tools = {
   list_components: {
-    description: 'List every manga-vfx-ui component with its tag and what it does. Start here.',
+    description: 'List every vue-manga-ui component with its tag and what it does. Start here.',
     inputSchema: { type: 'object', properties: {} },
     run: () => meta.components.map((c) => `- ${c.name} <${c.tag}>: ${c.description}`).join('\n') + `\n\nDocs: ${meta.site}`,
   },
@@ -48,11 +48,11 @@ const tools = {
     inputSchema: { type: 'object', properties: {} },
     run: () =>
       [
-        `# manga-vfx-ui ${meta.version}`,
-        'Install: npm i github:TAZAQ/manga-vfx-ui-kit (or a release tarball from https://github.com/TAZAQ/manga-vfx-ui-kit/releases)',
-        "Register all: import MangaVfx from 'manga-vfx-ui'; import 'manga-vfx-ui/style.css'; app.use(MangaVfx) — then <m-button> etc.",
-        "Or per component: import { MButton } from 'manga-vfx-ui' (still import the CSS once).",
-        "Font (optional): import 'manga-vfx-ui/font.css' for M Udar, the kit's caps display face (Latin + Cyrillic).",
+        `# vue-manga-ui ${meta.version}`,
+        'Install: npm i github:TAZAQ/manga-ui (or a release tarball from https://github.com/TAZAQ/manga-ui/releases)',
+        "Register all: import MangaUi from 'vue-manga-ui'; import 'vue-manga-ui/style.css'; app.use(MangaUi) — then <m-button> etc.",
+        "Or per component: import { MButton } from 'vue-manga-ui' (still import the CSS once).",
+        "Font (optional): import 'vue-manga-ui/font.css' for M Udar, the kit's caps display face (Latin + Cyrillic).",
         'Theme: set any token on :root; defaults have zero specificity. Dark theme: class "dark" or data-theme="dark" on <html> (or any ancestor) switches to the dark values.',
         ...meta.tokens.map((t) => `- ${t.name}: ${t.value}${t.dark === undefined ? '' : ` (dark: ${t.dark})`}`),
         'Effects (burst, puff, shards, splash, slash, speedLines, ticks, wobble, sparkle, sfx) are exported for custom elements; they take page coordinates, see at(el).',
@@ -69,7 +69,7 @@ const send = (msg) => {
 
 /** @type {Record<string, (params: Record<string, unknown>) => unknown>} */
 const methods = {
-  initialize: (params) => ({ protocolVersion: params['protocolVersion'] ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'manga-vfx-ui', version: meta.version } }),
+  initialize: (params) => ({ protocolVersion: params['protocolVersion'] ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'vue-manga-ui', version: meta.version } }),
   ping: () => ({}),
   'tools/list': () => ({ tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema })) }),
   'tools/call': (params) => {

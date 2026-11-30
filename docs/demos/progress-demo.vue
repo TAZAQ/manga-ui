@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue';
-import { MButton, MProgress } from 'manga-vfx-ui';
+import { MButton, MProgress } from 'vue-manga-ui';
 
 const value = ref(0);
 let timer: ReturnType<typeof setInterval> | undefined;

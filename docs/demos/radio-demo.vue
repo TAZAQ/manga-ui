@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MRadio } from 'manga-vfx-ui';
+import { MRadio } from 'vue-manga-ui';
 
 const plan = ref('free');
 const plans = [

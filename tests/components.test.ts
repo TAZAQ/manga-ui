@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
-import MangaVfx, { liveEffects, MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
+import MangaUi, { liveEffects, MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
 /** Step the clock, then let Vue flush the re-render. */
@@ -16,7 +16,7 @@ const attach = { attachTo: document.body };
 describe('plugin', () => {
   it('registers every component under its M* name', () => {
     const app = createApp({ render: () => null });
-    app.use(MangaVfx);
+    app.use(MangaUi);
     const names = ['MButton', 'MCheckbox', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
     for (const name of names) expect(app.component(name), name).toBeTruthy();
   });

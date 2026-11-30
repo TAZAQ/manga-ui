@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { MCheckbox } from 'manga-vfx-ui';
+import { MCheckbox } from 'vue-manga-ui';
 
 const remember = ref(false);
 </script>
