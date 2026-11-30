@@ -45,6 +45,10 @@ html:has(body[style*='overflow: hidden']) {
   overflow: hidden;
   overscroll-behavior: contain;
 }
+/* scrolling the results to their end must not carry on into the page */
+.VPLocalSearchBox .results {
+  overscroll-behavior: contain;
+}
 
 /* halftone dots over the whole page, like printed paper */
 .dark body {

@@ -9,7 +9,8 @@ test('opening search does not shift the page sideways', async ({ page, isMobile 
   // the visible page width: it grows by the scrollbar's width if the scrollbar disappears
   const width = (): Promise<number> => page.evaluate(() => document.documentElement.clientWidth);
   const before = await width();
-  expect(before).toBeLessThan(await page.evaluate(() => innerWidth)); // scrollbars really are shown
+  // headless Firefox and WebKit draw overlay scrollbars that take no room: there is nothing to shift
+  test.skip(before === (await page.evaluate(() => innerWidth)), 'overlay scrollbars take no width');
   await page.getByRole('button', { name: 'Search' }).click();
   await expect(page.locator('.VPLocalSearchBox')).toBeVisible();
   expect(await width()).toBe(before);

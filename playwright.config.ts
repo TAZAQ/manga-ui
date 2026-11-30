@@ -15,7 +15,15 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/__screenshots__/{testFilePath}/{arg}{ext}',
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] }, grepInvert: /@visual/ },
+    { name: 'phone', use: { ...devices['Pixel 7'] }, grepInvert: /@visual\b(?!-)/ },
+    // the other engines ship in the Docker image only; the committed snapshots are Chromium renders, so they skip those
+    ...(DOCKER
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, grepInvert: /@visual\b(?!-)/ },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] }, grepInvert: /@visual\b(?!-)/ },
+          { name: 'iphone', use: { ...devices['iPhone 15'] }, grepInvert: /@visual\b(?!-)/ },
+        ]
+      : []),
   ],
   webServer: {
     command: 'npm run docs:build && npx vitepress preview docs --port 4173',

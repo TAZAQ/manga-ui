@@ -2,7 +2,7 @@
 
 Vue 3 component kit (`<m-*>`) whose controls react like anime: springs, drawn canvas effects, manga lettering. A from-scratch Vue port inspired by [Sakuga VFX](https://github.com/finktheartist/sakuga-vfx) (MIT, vanilla Web Components). Zero runtime dependencies; `vue` is a peer.
 
-**Gate:** `npm run check` (lint, typecheck, unit + coverage, build) must be green before every commit. E2E: `npm run test:e2e`; visual snapshots only render identically in Docker: `npm run test:e2e:docker` (add `-- --update-snapshots` after an intended visual change).
+**Gate:** `npm run check` (lint, typecheck, unit + coverage, build) must be green before every commit. E2E: `npm run test:e2e`; the Docker run (`npm run test:e2e:docker`, and CI) adds Firefox, WebKit and an iPhone to Chromium, and visual snapshots (desktop Chromium) only render identically there: `npm run test:e2e:docker` (add `-- --update-snapshots` after an intended visual change).
 
 ## Map
 
