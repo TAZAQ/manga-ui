@@ -1,6 +1,6 @@
 {
   "name": "vue-manga-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vue 3 UI controls that react like anime: springs, squash, impact bursts and manga sound-effect lettering. Inspired by Sakuga VFX.",
   "keywords": [
     "vue",
