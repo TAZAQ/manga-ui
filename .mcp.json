@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "manga-vfx-ui": { "command": "node", "args": ["mcp/server.js"] }
+  }
+}
