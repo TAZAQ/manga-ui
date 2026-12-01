@@ -3,7 +3,7 @@
  * A date field that stamps the date down like a hanko: the field ducks and bounces back, a burst flashes behind it
  * (never over the date) and ドン! lands. It is a native `<input type="date">`, so the value is always `YYYY-MM-DD`
  * (or `''`), typing works in the reader's own date format and forms see a real date field. With a mouse the
- * calendar button (or Alt+↓) opens the kit's `MCalendar`; on touch screens the system's own picker opens instead.
+ * calendar button (or Space, Alt+↓, F4 in the field) opens the kit's `MCalendar`; on touch screens the system's own picker opens instead.
  * Extra attributes go to the native input.
  */
 import { computed, nextTick, onMounted, ref, useAttrs, useId } from 'vue';
@@ -112,11 +112,17 @@ function pick(day: string): void {
   void nextTick(stamp);
 }
 
-/** Alt+↓ and F4 open the browser's own picker; with a mouse they open the kit's instead. */
+/** Space, Alt+↓ and F4 open the browser's own picker; with a mouse they open the kit's instead. */
 function key(e: KeyboardEvent): void {
-  if (!((e.altKey && e.key === 'ArrowDown') || e.key === 'F4') || !matchMedia(MOUSE).matches) return;
+  if (!(e.key === ' ' || (e.altKey && e.key === 'ArrowDown') || e.key === 'F4') || !matchMedia(MOUSE).matches) return;
   e.preventDefault();
   open();
+}
+
+/** Tab out of the open calendar closes it; leaving the window (no new target) does not. */
+function leave(e: FocusEvent): void {
+  const to = e.relatedTarget;
+  if (to instanceof Node && !sheet.value?.contains(to)) picker.hide();
 }
 </script>
 
@@ -155,7 +161,7 @@ function key(e: KeyboardEvent): void {
         </svg>
       </button>
     </div>
-    <div ref="sheet" role="dialog" :aria-label="props.pickerLabel" class="sheet">
+    <div ref="sheet" role="dialog" :aria-label="props.pickerLabel" class="sheet" @focusout="leave">
       <MCalendar ref="cal" :model-value="model" v-bind="calendar" @update:model-value="pick" />
     </div>
   </div>

@@ -177,6 +177,10 @@ describe('value controls', () => {
     (sheet.element as HTMLElement).hidePopover();
     await nextTick();
     expect(document.activeElement).toBe(opener.element);
+    // Space in the field opens it too (the browser would open its own picker)
+    await w.get('input').trigger('keydown', { key: ' ' });
+    await nextTick();
+    expect(sheet.attributes('data-open')).toBeDefined();
     w.unmount();
   });
   it('MCalendar shows the month in the reader\'s locale, moves by keyboard and stays inside min and max', async () => {

@@ -142,6 +142,30 @@ test.describe('date: the kit calendar with a mouse', () => {
     await expect(sheet).toBeHidden();
     await expect(page.getByLabel('Deadline')).toHaveValue('2026-12-01');
   });
+  test('Space in the field opens the kit calendar, never the browser’s own', async ({ page }) => {
+    await openComponent(page, 'date');
+    // the browser's picker takes the focus away from the page, so the page never sees that key go up
+    await page.evaluate(() => {
+      const w = window as unknown as { ups: number };
+      w.ups = 0;
+      addEventListener('keyup', () => w.ups++, true);
+    });
+    await page.getByLabel('Deadline').focus();
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('dialog', { name: 'Choose date' })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { ups: number }).ups)).toBe(1);
+    await expect(page.locator('.m-calendar .day:focus')).toHaveAttribute('id', /-2026-12-01$/);
+  });
+  test('Tab out of the open calendar closes it', async ({ page }) => {
+    await openComponent(page, 'date');
+    const sheet = page.getByRole('dialog', { name: 'Choose date' });
+    await page.getByRole('button', { name: 'Choose date' }).click();
+    await expect(sheet).toBeVisible();
+    // the active day is the sheet's last stop: one Tab leaves it
+    await page.keyboard.press('Tab');
+    await expect(sheet).toBeHidden();
+    await expect(page.getByLabel('Deadline')).toHaveValue('2026-12-01');
+  });
   test('the button covers the browser’s own calendar icon', async ({ page }) => {
     await openComponent(page, 'date');
     const box = await page.getByLabel('Deadline').boundingBox();
