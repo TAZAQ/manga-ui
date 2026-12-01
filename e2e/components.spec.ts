@@ -73,6 +73,25 @@ test('slider: arrow keys move the value', async ({ page }) => {
   await expect(page.locator('.m-stage output')).toHaveText('32%');
 });
 
+test('date: a filled date reaches v-model as YYYY-MM-DD and gets stamped', async ({ page }) => {
+  await openComponent(page, 'date');
+  const d = page.getByLabel('Deadline');
+  await expect(d).toHaveAttribute('type', 'date');
+  await d.fill('2027-03-08');
+  await expect(page.locator('.m-stage code')).toHaveText('2027-03-08');
+  expect(await liveEffects(page)).toBeGreaterThan(0);
+  // the native calendar follows the kit's theme
+  expect(await d.evaluate((el) => getComputedStyle(el).colorScheme)).toBe('light');
+});
+
+test.describe('date picker in the dark theme', () => {
+  test.use({ colorScheme: 'dark' });
+  test('uses a dark calendar', async ({ page }) => {
+    await openComponent(page, 'date');
+    expect(await page.getByLabel('Deadline').evaluate((el) => getComputedStyle(el).colorScheme)).toBe('dark');
+  });
+});
+
 test('tabs: arrow keys move focus and selection', async ({ page }) => {
   await openComponent(page, 'tabs');
   await page.getByRole('tab', { name: 'Home' }).focus();

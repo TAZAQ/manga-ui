@@ -4,7 +4,7 @@
 
 📖 **Docs & live demos:** https://tazaq.github.io/manga-ui/
 
-## The eleven
+## The twelve
 
 | Component | Tag | What happens |
 |---|---|---|
@@ -14,6 +14,7 @@
 | `MCheckbox` | `<m-checkbox>` | Two crescents swing round the box, crystals fly, the tick draws itself, ズザッ. |
 | `MRadio` | `<m-radio>` | The dot springs in with a fan of wedges, two puffs and ポン. |
 | `MInput` | `<m-input>` | Every key kicks up dust at the caret. |
+| `MDate` | `<m-date>` | A native date field (`YYYY-MM-DD`): a picked date lands like a stamp, with a burst and ドン!. |
 | `MTabs` | `<m-tabs>` | The raised tab slides, stretching, and lands with wedges and a puff. |
 | `MProgress` | `<m-progress>` | A storm cloud rides the edge, pebbles lift, ゴゴゴ; at the end a burst, ドン! and a check. |
 | `MRating` | `<m-rating>` | Stars pop in one after another; full marks get a burst. |

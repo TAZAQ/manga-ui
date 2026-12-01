@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
-import MangaUi, { liveEffects, MButton, MCheckbox, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
+import MangaUi, { liveEffects, MButton, MCheckbox, MDate, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
 /** Step the clock, then let Vue flush the re-render. */
@@ -17,7 +17,7 @@ describe('plugin', () => {
   it('registers every component under its M* name', () => {
     const app = createApp({ render: () => null });
     app.use(MangaUi);
-    const names = ['MButton', 'MCheckbox', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
+    const names = ['MButton', 'MCheckbox', 'MDate', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
     for (const name of names) expect(app.component(name), name).toBeTruthy();
   });
 });
@@ -119,6 +119,31 @@ describe('value controls', () => {
     expect(input.attributes('type')).toBe('email');
     await input.setValue('hi');
     expect(w.emitted('update:modelValue')?.[0]).toEqual(['hi']);
+    expect(liveEffects()).toBeGreaterThan(0);
+    w.unmount();
+  });
+  it('MDate keeps the value as YYYY-MM-DD, forwards attrs and stamps a picked date', async () => {
+    const w = mount(MDate, {
+      ...attach,
+      props: { label: 'Due', min: '2026-01-01', max: '2026-12-31', name: 'due', modelValue: '2026-06-15', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+      attrs: { required: '' },
+    });
+    const input = w.get('input');
+    expect(input.attributes()).toMatchObject({ type: 'date', min: '2026-01-01', max: '2026-12-31', name: 'due', required: '' });
+    expect(w.get('label').text()).toBe('Due');
+    expect((input.element as HTMLInputElement).value).toBe('2026-06-15');
+    await input.setValue('2026-12-31');
+    expect(w.props('modelValue')).toBe('2026-12-31');
+    await input.trigger('change');
+    expect(liveEffects()).toBeGreaterThan(0);
+    await run(0.05);
+    expect(input.attributes('style')).not.toBe('--s: 1;');
+    await run(2);
+    expect(input.attributes('style')).toBe('--s: 1;');
+    expect(liveEffects()).toBe(0);
+    await input.setValue('');
+    await input.trigger('change');
+    expect(w.props('modelValue')).toBe('');
     expect(liveEffects()).toBeGreaterThan(0);
     w.unmount();
   });

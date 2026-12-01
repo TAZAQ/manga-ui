@@ -25,6 +25,7 @@ Every color and size is a CSS variable with the `--m-` prefix. Defaults are decl
 | `--m-font` / `--m-font-display` | system stack / `"M Udar"`, then system | body / display type ([M Udar](/guide/font) needs `vue-manga-ui/font.css`) |
 | `--m-fx-fill` / `--m-fx-shade` / `--m-fx-line` | white / lavender / violet | two-tone effects on the canvas |
 | `--m-fx-ink` | `#1d1a4a` | sound-effect lettering; stays dark in the dark theme, like manga ink |
+| `--m-scheme` | `light` (`dark` in the dark theme) | `color-scheme` of native pickers, such as the `MDate` calendar |
 
 Effects read `--m-fx-*` and `--m-acc` from `<html>` at the moment they start, so a theme switch applies to the next effect.
 

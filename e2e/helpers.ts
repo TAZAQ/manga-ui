@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-export const SLUGS = ['button', 'checkbox', 'input', 'progress', 'radio', 'rating', 'slider', 'tabs', 'toast', 'toggle', 'tooltip'] as const;
+export const SLUGS = ['button', 'checkbox', 'date', 'input', 'progress', 'radio', 'rating', 'slider', 'tabs', 'toast', 'toggle', 'tooltip'] as const;
 
 /** Open a component page and wait until its live demo is mounted. */
 export async function openComponent(page: Page, slug: string): Promise<void> {
