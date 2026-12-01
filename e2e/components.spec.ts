@@ -84,6 +84,82 @@ test('date: a filled date reaches v-model as YYYY-MM-DD and gets stamped', async
   expect(await d.evaluate((el) => getComputedStyle(el).colorScheme)).toBe('light');
 });
 
+test('calendar: arrows and Page Down move the focus, Enter picks', async ({ page }) => {
+  await openComponent(page, 'calendar');
+  const month = page.locator('.m-calendar .month');
+  const start = await month.textContent();
+  await page.locator('.m-calendar .day[tabindex="0"]').focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.m-stage code')).toHaveText('2026-12-09');
+  await expect(page.getByRole('gridcell', { selected: true })).toHaveCount(1);
+  await page.keyboard.press('PageDown');
+  await expect(month).not.toHaveText(start ?? '');
+  await expect(page.locator('.m-calendar .day:focus')).toHaveAttribute('id', /-2027-01-09$/);
+});
+
+test.describe('date: the kit calendar with a mouse', () => {
+  test.beforeEach(({ isMobile }) => {
+    test.skip(isMobile, 'touch screens keep the system picker');
+  });
+  test('the button opens it, a pick fills the field and hands focus back', async ({ page }) => {
+    await openComponent(page, 'date');
+    const opener = page.getByRole('button', { name: 'Choose date' });
+    const sheet = page.getByRole('dialog', { name: 'Choose date' });
+    await expect(sheet).toBeHidden();
+    await opener.click();
+    await expect(sheet).toBeVisible();
+    await expect(opener).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.m-calendar .day:focus')).toHaveAttribute('id', /-2026-12-01$/);
+    // placed below the field, or above when the window has no room below; never over it, never off screen
+    const [f, c] = await Promise.all([page.getByLabel('Deadline').boundingBox(), page.locator('.m-calendar').boundingBox()]);
+    const view = page.viewportSize();
+    if (!f || !c || !view) throw new Error('no boxes');
+    expect(c.y >= f.y + f.height || c.y + c.height <= f.y).toBe(true);
+    expect(c.x >= 0 && c.y >= 0 && c.x + c.width <= view.width && c.y + c.height <= view.height).toBe(true);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    await expect(sheet).toBeHidden();
+    await expect(page.getByLabel('Deadline')).toHaveValue('2026-12-02');
+    await expect(page.locator('.m-stage code')).toHaveText('2026-12-02');
+    await expect(opener).toBeFocused();
+    expect(await liveEffects(page)).toBeGreaterThan(0);
+  });
+  test('Escape and a click outside close it; Alt+Down on the field opens it', async ({ page }) => {
+    await openComponent(page, 'date');
+    const opener = page.getByRole('button', { name: 'Choose date' });
+    const sheet = page.getByRole('dialog', { name: 'Choose date' });
+    await opener.click();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(opener).toBeFocused();
+    await page.getByLabel('Deadline').focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await expect(sheet).toBeVisible();
+    await page.mouse.click(5, 300);
+    await expect(sheet).toBeHidden();
+    await expect(page.getByLabel('Deadline')).toHaveValue('2026-12-01');
+  });
+  test('the button covers the browser’s own calendar icon', async ({ page }) => {
+    await openComponent(page, 'date');
+    const box = await page.getByLabel('Deadline').boundingBox();
+    if (!box) throw new Error('no field');
+    // browsers draw their icon at the end of the field's content box (Firefox's cannot be hidden with CSS)
+    for (const dx of [20, 28, 36]) {
+      const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x ?? 0, y ?? 0)?.closest('button')?.ariaLabel, [box.x + box.width - dx, box.y + box.height / 2]);
+      expect(hit, `${String(dx)}px from the right`).toBe('Choose date');
+    }
+  });
+});
+
+test('date: touch screens get the system picker, not the kit calendar', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await openComponent(page, 'date');
+  await expect(page.getByRole('button', { name: 'Choose date' })).toBeHidden();
+  await expect(page.getByLabel('Deadline')).toBeVisible();
+});
+
 test.describe('date picker in the dark theme', () => {
   test.use({ colorScheme: 'dark' });
   test('uses a dark calendar', async ({ page }) => {

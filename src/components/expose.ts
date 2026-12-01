@@ -12,3 +12,8 @@ export interface ToastExpose {
   /** Shrink away now. */
   hide: () => void;
 }
+/** What a template ref to `<MCalendar>` gives you. */
+export interface CalendarExpose {
+  /** Move keyboard focus to the active day (the picked one, else today). */
+  focus: () => void;
+}

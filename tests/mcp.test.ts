@@ -35,7 +35,7 @@ describe('MCP server', () => {
     const text = (id: number): string => JSON.stringify(res.find((r) => r.id === id)?.result);
     expect(res[0]?.result?.['protocolVersion']).toBe('2025-06-18');
     expect(text(2)).toContain('get_component');
-    expect(text(3).match(/<m-[a-z]+>/g)).toHaveLength(12);
+    expect(text(3).match(/<m-[a-z]+>/g)).toHaveLength(13);
     expect(text(4)).toContain('modelValue');
     expect(text(4)).toContain('v-model');
     // only the component's own props: not the native attributes strict templates type for fallthrough

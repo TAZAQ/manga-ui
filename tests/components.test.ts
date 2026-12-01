@@ -1,7 +1,7 @@
-import { mount } from '@vue/test-utils';
+import { mount, type DOMWrapper } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it } from 'vitest';
-import MangaUi, { liveEffects, MButton, MCheckbox, MDate, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
+import MangaUi, { liveEffects, MButton, MCalendar, MCheckbox, MDate, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
 /** Step the clock, then let Vue flush the re-render. */
@@ -17,7 +17,7 @@ describe('plugin', () => {
   it('registers every component under its M* name', () => {
     const app = createApp({ render: () => null });
     app.use(MangaUi);
-    const names = ['MButton', 'MCheckbox', 'MDate', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
+    const names = ['MButton', 'MCalendar', 'MCheckbox', 'MDate', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
     for (const name of names) expect(app.component(name), name).toBeTruthy();
   });
 });
@@ -131,20 +131,118 @@ describe('value controls', () => {
     const input = w.get('input');
     expect(input.attributes()).toMatchObject({ type: 'date', min: '2026-01-01', max: '2026-12-31', name: 'due', required: '' });
     expect(w.get('label').text()).toBe('Due');
+    expect(w.get('label').attributes('for')).toBe(input.attributes('id'));
     expect((input.element as HTMLInputElement).value).toBe('2026-06-15');
     await input.setValue('2026-12-31');
     expect(w.props('modelValue')).toBe('2026-12-31');
     await input.trigger('change');
     expect(liveEffects()).toBeGreaterThan(0);
     await run(0.05);
-    expect(input.attributes('style')).not.toBe('--s: 1;');
+    expect(w.get('.box').attributes('style')).not.toBe('--s: 1;');
     await run(2);
-    expect(input.attributes('style')).toBe('--s: 1;');
+    expect(w.get('.box').attributes('style')).toBe('--s: 1;');
     expect(liveEffects()).toBe(0);
     await input.setValue('');
     await input.trigger('change');
     expect(w.props('modelValue')).toBe('');
     expect(liveEffects()).toBeGreaterThan(0);
+    w.unmount();
+  });
+  it('MDate opens MCalendar from its button and Alt+Down, and a picked day lands in the field', async () => {
+    const w = mount(MDate, {
+      ...attach,
+      props: { label: 'Due', min: '2026-06-03', modelValue: '2026-06-15', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+    });
+    const sheet = w.get('[role="dialog"]');
+    const opener = w.get('button.opener');
+    expect(sheet.attributes('popover')).toBe('auto');
+    expect(opener.attributes('aria-expanded')).toBe('false');
+    await opener.trigger('click');
+    await nextTick();
+    expect(sheet.attributes('data-open')).toBeDefined();
+    expect(opener.attributes('aria-expanded')).toBe('true');
+    expect(document.activeElement?.id).toMatch(/-2026-06-15$/);
+    // the calendar gets the field's limits
+    expect(sheet.get('[id$="-2026-06-02"]').attributes('aria-disabled')).toBe('true');
+    await sheet.get('[id$="-2026-06-20"]').trigger('click');
+    expect(w.props('modelValue')).toBe('2026-06-20');
+    expect(sheet.attributes('data-open')).toBeUndefined();
+    expect(document.activeElement).toBe(opener.element);
+    await nextTick();
+    expect(liveEffects()).toBeGreaterThan(0);
+    // keyboard: Alt+Down on the field opens it; closing it (Escape, a click outside) hands focus back to the button
+    await w.get('input').trigger('keydown', { key: 'ArrowDown', altKey: true });
+    await nextTick();
+    expect(sheet.attributes('data-open')).toBeDefined();
+    (sheet.element as HTMLElement).hidePopover();
+    await nextTick();
+    expect(document.activeElement).toBe(opener.element);
+    w.unmount();
+  });
+  it('MCalendar shows the month in the reader\'s locale, moves by keyboard and stays inside min and max', async () => {
+    const w = mount(MCalendar, {
+      ...attach,
+      props: { min: '2026-12-05' as const, max: '2027-01-10' as const, modelValue: '2026-12-17', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+    });
+    const fmt = (d: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat(undefined, { ...o, timeZone: 'UTC' }).format(new Date(d));
+    const heading = (): string => w.get('.month').text();
+    const focused = (): string => document.activeElement?.id.slice(-10) ?? '';
+    const day = (d: string): Omit<DOMWrapper<Element>, 'exists'> => w.get(`[id$="-${d}"]`);
+    expect(heading()).toBe(fmt('2026-12-01', { month: 'long', year: 'numeric' }));
+    expect(w.get('[role="grid"]').attributes('aria-labelledby')).toBe(w.get('.month').attributes('id'));
+    expect(w.findAll('[role="grid"] button')).toHaveLength(42);
+    expect(w.findAll('[role="columnheader"]')).toHaveLength(7);
+    expect(w.findAll('[role="row"]')).toHaveLength(7);
+    expect(day('2026-12-17').attributes('aria-label')).toBe(fmt('2026-12-17', { dateStyle: 'full' }));
+    expect(day('2026-12-17').attributes('tabindex')).toBe('0');
+    expect(w.findAll('[tabindex="0"]').filter((b) => b.classes('day'))).toHaveLength(1);
+    expect(day('2026-12-17').element.parentElement?.getAttribute('aria-selected')).toBe('true');
+
+    const press = async (key: string, shiftKey = false): Promise<void> => {
+      await day(focused() || '2026-12-17').trigger('keydown', { key, shiftKey });
+      await nextTick();
+      await nextTick();
+    };
+    (day('2026-12-17').element as HTMLElement).focus();
+    await press('ArrowRight');
+    expect(focused()).toBe('2026-12-18');
+    await press('ArrowDown');
+    expect(focused()).toBe('2026-12-25');
+    await press('ArrowUp');
+    await press('ArrowLeft');
+    expect(focused()).toBe('2026-12-17');
+    await press('End');
+    const end = focused();
+    await press('Home');
+    expect(focused() <= '2026-12-17').toBe(true);
+    expect(Number(end.slice(8)) - Number(focused().slice(8))).toBe(6);
+    // Page Down crosses into January; a further step stops at max, Shift+Page Up stops at min
+    await press('PageDown');
+    expect(heading()).toBe(fmt('2027-01-01', { month: 'long', year: 'numeric' }));
+    await press('PageDown');
+    expect(focused()).toBe('2027-01-10');
+    await press('PageUp', true);
+    expect(focused()).toBe('2026-12-05');
+
+    // month buttons stop at the limits too
+    const [prev, next] = w.findAll('.nav');
+    expect(prev?.attributes('disabled')).toBeDefined();
+    await next?.trigger('click');
+    expect(heading()).toBe(fmt('2027-01-01', { month: 'long', year: 'numeric' }));
+    expect(next?.attributes('disabled')).toBeDefined();
+    expect(liveEffects()).toBeGreaterThan(0);
+    await prev?.trigger('click');
+
+    // a day outside the limits cannot be picked; one inside can, and pops
+    await day('2026-12-04').trigger('click');
+    expect(w.props('modelValue')).toBe('2026-12-17');
+    await day('2026-12-20').trigger('click');
+    expect(w.props('modelValue')).toBe('2026-12-20');
+    expect(day('2026-12-20').classes()).toContain('picked');
+    await run(0.05);
+    expect(day('2026-12-20').attributes('style')).not.toBe('--s: 1;');
+    await run(2);
+    expect(day('2026-12-20').attributes('style')).toBe('--s: 1;');
     w.unmount();
   });
   it('MRating pops stars in one after another and bursts on full marks', async () => {

@@ -34,6 +34,23 @@ vi.stubGlobal(
     closePath = noop;
   },
 );
+// happy-dom has no Popover API: open/close flip an attribute and fire `toggle` the way browsers do
+if (typeof HTMLElement !== 'undefined' && !('showPopover' in HTMLElement.prototype)) {
+  const toggle = (el: HTMLElement, open: boolean): void => {
+    if (el.hasAttribute('data-open') === open) return;
+    el.toggleAttribute('data-open', open);
+    el.dispatchEvent(Object.assign(new Event('toggle'), { newState: open ? 'open' : 'closed' }));
+  };
+  Object.assign(HTMLElement.prototype, {
+    showPopover(this: HTMLElement) {
+      toggle(this, true);
+    },
+    hidePopover(this: HTMLElement) {
+      toggle(this, false);
+    },
+  });
+}
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') vi.stubGlobal('matchMedia', () => ({ matches: true }));
 
 /** Run the shared clock forward by `seconds` in 1/60 s frames. */
 export function run(seconds: number): void {
