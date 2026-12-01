@@ -38,8 +38,10 @@ vi.stubGlobal(
 if (typeof HTMLElement !== 'undefined' && !('showPopover' in HTMLElement.prototype)) {
   const toggle = (el: HTMLElement, open: boolean): void => {
     if (el.hasAttribute('data-open') === open) return;
+    const newState = open ? 'open' : 'closed';
+    el.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState }));
     el.toggleAttribute('data-open', open);
-    el.dispatchEvent(Object.assign(new Event('toggle'), { newState: open ? 'open' : 'closed' }));
+    el.dispatchEvent(Object.assign(new Event('toggle'), { newState }));
   };
   Object.assign(HTMLElement.prototype, {
     showPopover(this: HTMLElement) {

@@ -283,6 +283,10 @@ describe('value controls', () => {
     await run(2);
     expect(css('--m-pop')).toBe(1);
     expect(css('--m-reveal')).toBe(1);
+    // closing by any route (here as Escape would) leaves a cloud of smoke where the sheet was
+    expect(liveEffects()).toBe(0);
+    (sheet.element as HTMLElement).hidePopover();
+    expect(liveEffects()).toBeGreaterThan(4);
     w.unmount();
   });
   it('MRating pops stars in one after another and bursts on full marks', async () => {

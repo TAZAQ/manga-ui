@@ -8,7 +8,7 @@
  */
 import { computed, nextTick, onMounted, ref, useAttrs, useId } from 'vue';
 import { useBackLayer, useFrame } from '../core/composables';
-import { at, burst, puff, speedLines, ticks } from '../core/fx';
+import { at, burst, puff, ticks } from '../core/fx';
 import { sfx } from '../core/sfx';
 import { Spring } from '../core/spring';
 import type { CalendarExpose } from './expose';
@@ -100,11 +100,9 @@ function open(): void {
   const box = picker.show();
   cal.value?.focus();
   if (!box) return;
-  // the field ducks as the sheet leaves it; speed lines streak off the sheet's sides, シュッ
+  // the field ducks as the sheet leaves it
   pop.v = -3;
   wakeUp();
-  for (const side of [-1, 1]) speedLines(box.x + (side * box.w) / 2 + side * 14, box.y, { n: 9, dir: side < 0 ? Math.PI : 0, len: 84, spread: box.h * 0.42, life: 0.36 });
-  sfx('shu', box.x + box.w / 2 + 56, box.y + (picker.above.value ? 1 : -1) * box.h * 0.18, { size: 30, rot: 0.12 });
 }
 
 function pick(day: string): void {
