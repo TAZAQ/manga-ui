@@ -112,7 +112,8 @@ test.describe('date: the kit calendar with a mouse', () => {
     await expect(sheet).toBeVisible();
     await expect(opener).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('.m-calendar .day:focus')).toHaveAttribute('id', /-2026-12-01$/);
-    // placed below the field, or above when the window has no room below; never over it, never off screen
+    // once landed: below the field, or above when the window has no room below; never over it, never off screen
+    await expect.poll(() => page.evaluate(() => window.mangaFx?.clock.busy), { timeout: 5000 }).toBe(false);
     const [f, c] = await Promise.all([page.getByLabel('Deadline').boundingBox(), page.locator('.m-calendar').boundingBox()]);
     const view = page.viewportSize();
     if (!f || !c || !view) throw new Error('no boxes');

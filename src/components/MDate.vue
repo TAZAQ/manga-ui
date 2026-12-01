@@ -8,7 +8,7 @@
  */
 import { computed, nextTick, onMounted, ref, useAttrs, useId } from 'vue';
 import { useBackLayer, useFrame } from '../core/composables';
-import { at, burst, puff, ticks } from '../core/fx';
+import { at, burst, puff, speedLines, ticks } from '../core/fx';
 import { sfx } from '../core/sfx';
 import { Spring } from '../core/spring';
 import type { CalendarExpose } from './expose';
@@ -29,8 +29,16 @@ const props = withDefaults(
     disabled?: boolean;
     /** Form field name. */
     name?: string;
+    /** Language of the kit's calendar (BCP 47: `ru`, `en-GB`). Default: `<html lang>`, else the browser's. Typing in the field always follows the browser's own language. */
+    locale?: string;
+    /** Accessible name of the calendar button and the calendar it opens. */
+    pickerLabel?: string;
+    /** Accessible name of the calendar's previous-month button. */
+    prevLabel?: string;
+    /** Accessible name of the calendar's next-month button. */
+    nextLabel?: string;
   }>(),
-  { label: '', disabled: false },
+  { label: '', disabled: false, pickerLabel: 'Choose date', prevLabel: 'Previous month', nextLabel: 'Next month' },
 );
 /** The date as `YYYY-MM-DD`; `''` while empty or incomplete. */
 const model = defineModel<string>({ default: '' });
@@ -39,8 +47,14 @@ const attrs = useAttrs();
 const uid = useId();
 const id = computed(() => (typeof attrs['id'] === 'string' ? attrs['id'] : uid));
 const MOUSE = '(hover: hover) and (pointer: fine)';
-/** min and max for the calendar, leaving out the ones not set. */
-const range = computed(() => ({ ...(props.min && { min: props.min }), ...(props.max && { max: props.max }) }));
+/** What the calendar gets from the field, leaving out what is not set. */
+const calendar = computed(() => ({
+  ...(props.min && { min: props.min }),
+  ...(props.max && { max: props.max }),
+  ...(props.locale && { locale: props.locale }),
+  prevLabel: props.prevLabel,
+  nextLabel: props.nextLabel,
+}));
 
 const input = ref<HTMLInputElement | null>(null);
 const opener = ref<HTMLButtonElement | null>(null);
@@ -83,8 +97,14 @@ function stamp(): void {
 
 function open(): void {
   if (props.disabled) return;
-  picker.show();
+  const box = picker.show();
   cal.value?.focus();
+  if (!box) return;
+  // the field ducks as the sheet leaves it; speed lines streak off the sheet's sides, シュッ
+  pop.v = -3;
+  wakeUp();
+  for (const side of [-1, 1]) speedLines(box.x + (side * box.w) / 2 + side * 14, box.y, { n: 9, dir: side < 0 ? Math.PI : 0, len: 84, spread: box.h * 0.42, life: 0.36 });
+  sfx('shu', box.x + box.w / 2 + 56, box.y + (picker.above.value ? 1 : -1) * box.h * 0.18, { size: 30, rot: 0.12 });
 }
 
 function pick(day: string): void {
@@ -124,7 +144,7 @@ function key(e: KeyboardEvent): void {
         ref="opener"
         type="button"
         class="opener"
-        aria-label="Choose date"
+        :aria-label="props.pickerLabel"
         aria-haspopup="dialog"
         :aria-expanded="picker.open.value"
         :disabled="props.disabled"
@@ -137,8 +157,8 @@ function key(e: KeyboardEvent): void {
         </svg>
       </button>
     </div>
-    <div ref="sheet" role="dialog" aria-label="Choose date" class="sheet">
-      <MCalendar ref="cal" :model-value="model" v-bind="range" @update:model-value="pick" />
+    <div ref="sheet" role="dialog" :aria-label="props.pickerLabel" class="sheet">
+      <MCalendar ref="cal" :model-value="model" v-bind="calendar" @update:model-value="pick" />
     </div>
   </div>
 </template>
@@ -237,5 +257,13 @@ input:disabled {
   background: none;
   color: inherit;
   overflow: visible;
+  /* the entrance (see usePopover): flies out of the field's side, grows with an overshoot, untwists */
+  --side: calc(1 - 2 * var(--m-flip, 0));
+  --t: calc(1 - var(--m-pop, 1));
+  transform-origin: 24px calc(var(--m-flip, 0) * 100%);
+  translate: 0 calc(var(--t) * var(--side) * -28px);
+  scale: calc(1 - var(--t) * 0.55);
+  rotate: calc(var(--t) * var(--side) * -7deg);
+  opacity: clamp(0, var(--m-pop, 1) * 4, 1);
 }
 </style>

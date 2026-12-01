@@ -245,6 +245,46 @@ describe('value controls', () => {
     expect(day('2026-12-20').attributes('style')).toBe('--s: 1;');
     w.unmount();
   });
+  it('MCalendar speaks the locale it is given, else <html lang>, and takes its own button labels', async () => {
+    const ru = (d: string, o: Intl.DateTimeFormatOptions): string => new Intl.DateTimeFormat('ru', { ...o, timeZone: 'UTC' }).format(new Date(d));
+    const w = mount(MCalendar, { ...attach, props: { modelValue: '2026-12-17', locale: 'ru', prevLabel: 'Назад', nextLabel: 'Вперёд' } });
+    expect(w.get('.month').text()).toBe(ru('2026-12-01', { month: 'long', year: 'numeric' }));
+    // Russian weeks start on Monday: 2026-11-30
+    expect(w.get('[role="columnheader"]').attributes('aria-label')).toBe(ru('2026-11-30', { weekday: 'long' }));
+    expect(w.findAll('.nav').map((b) => b.attributes('aria-label'))).toEqual(['Назад', 'Вперёд']);
+    await w.setProps({ locale: 'en-US' });
+    expect(w.get('[role="columnheader"]').attributes('aria-label')).toBe('Sunday');
+    w.unmount();
+    document.documentElement.lang = 'ru';
+    try {
+      const v = mount(MCalendar, { ...attach, props: { modelValue: '2026-12-17' } });
+      expect(v.get('.month').text()).toBe(ru('2026-12-01', { month: 'long', year: 'numeric' }));
+      v.unmount();
+    } finally {
+      document.documentElement.lang = '';
+    }
+  });
+  it('MDate passes locale and labels on and flies the sheet in on a spring', async () => {
+    const w = mount(MDate, { ...attach, props: { locale: 'ru', pickerLabel: 'Выбрать дату', prevLabel: 'Назад', modelValue: '2026-06-15' } });
+    const sheet = w.get('[role="dialog"]');
+    expect(sheet.attributes('aria-label')).toBe('Выбрать дату');
+    expect(w.get('button.opener').attributes('aria-label')).toBe('Выбрать дату');
+    expect(sheet.get('.nav').attributes('aria-label')).toBe('Назад');
+    expect(sheet.get('.month').text()).toBe(new Intl.DateTimeFormat('ru', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date('2026-06-01')));
+    await w.get('button.opener').trigger('click');
+    const css = (v: string): number => Number((sheet.element as HTMLElement).style.getPropertyValue(v));
+    expect(css('--m-pop')).toBe(0);
+    expect(css('--m-reveal')).toBe(0);
+    expect(liveEffects()).toBeGreaterThan(0);
+    await run(0.1);
+    expect(css('--m-pop')).toBeGreaterThan(0);
+    expect(css('--m-reveal')).toBeGreaterThan(0.1);
+    expect(css('--m-reveal')).toBeLessThan(1);
+    await run(2);
+    expect(css('--m-pop')).toBe(1);
+    expect(css('--m-reveal')).toBe(1);
+    w.unmount();
+  });
   it('MRating pops stars in one after another and bursts on full marks', async () => {
     const w = mount(MRating, { ...attach, props: { max: 3, 'onUpdate:modelValue': (v: number) => w.setProps({ modelValue: v }) } });
     const radios = w.findAll('input');

@@ -42,7 +42,20 @@ export function clampDate(s: string, min?: string, max?: string): string {
   return s;
 }
 
-// Regions whose week starts on Sunday, for engines without Intl.Locale#getWeekInfo (Firefox).
+/** The first of `wanted` that is a usable language tag (say, a prop, then `<html lang>`), else the browser's own. */
+export function pickLocale(...wanted: (string | undefined)[]): string {
+  for (const w of wanted) {
+    if (!w) continue;
+    try {
+      return new Intl.DateTimeFormat(w).resolvedOptions().locale;
+    } catch {
+      // not a language tag: try the next one
+    }
+  }
+  return new Intl.DateTimeFormat().resolvedOptions().locale;
+}
+
+// Regions whose week starts on Sunday, for engines without Intl.Locale#getWeekInfo (older Firefox and Safari).
 // shortcut: Saturday-first regions (some Arab states) fall back to Sunday or Monday; ask CLDR if one matters.
 const SUNDAY = new Set(['US', 'CA', 'MX', 'BR', 'JP', 'KR', 'TW', 'HK', 'PH', 'IL', 'SA', 'ZA', 'IN', 'AU']);
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, clampDate, iso, monthGrid, parse, today, weekStart } from '../src/components/calendar.ts';
+import { addDays, addMonths, clampDate, iso, monthGrid, parse, pickLocale, today, weekStart } from '../src/components/calendar.ts';
 
 describe('calendar date math', () => {
   it('parses only real YYYY-MM-DD dates', () => {
@@ -27,6 +27,12 @@ describe('calendar date math', () => {
     expect(clampDate('2026-05-05', '2026-06-01', '2026-07-01')).toBe('2026-06-01');
     expect(clampDate('2026-08-05', '2026-06-01', '2026-07-01')).toBe('2026-07-01');
     expect(clampDate('2026-06-15')).toBe('2026-06-15');
+  });
+  it('picks the first usable language tag, else the browser\'s', () => {
+    expect(pickLocale(undefined, '', 'ru')).toBe('ru');
+    expect(pickLocale('de', 'ru')).toBe('de');
+    expect(pickLocale('not a tag!', 'ja')).toBe('ja');
+    expect(pickLocale()).toBe(new Intl.DateTimeFormat().resolvedOptions().locale);
   });
   it('starts the week where the locale does', () => {
     expect(weekStart('en-US')).toBe(0);

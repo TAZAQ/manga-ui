@@ -1,39 +1,45 @@
 <script setup lang="ts">
 /**
- * A month calendar. The picked day pops on a spring; flipping the month whooshes past the card's edges. Month and
- * weekday names, the full date read to screen readers and the first day of the week come from the reader's
- * locale. Keyboard as in the WAI-ARIA date picker: arrows move by day and week, Page Up/Down by month (with Shift
+ * A month calendar. The picked day pops on a spring; flipping the month whooshes past the card's edges; opened
+ * from `MDate` the days sweep in as a wave. Month and weekday names, the full date read to screen readers and the
+ * first day of the week come from `locale`: by default the page's `<html lang>`, else the browser's language. Keyboard as in the WAI-ARIA date picker: arrows move by day and week, Page Up/Down by month (with Shift
  * by year), Home/End to the week's ends, Enter or Space picks. The value is `YYYY-MM-DD`, like `MDate`.
  */
 import { computed, nextTick, ref, useId, watch } from 'vue';
 import { useFrame } from '../core/composables';
 import { at, speedLines, ticks } from '../core/fx';
 import { Spring } from '../core/spring';
-import { addDays, addMonths, clampDate, monthGrid, parse, today, weekStart } from './calendar';
+import { addDays, addMonths, clampDate, monthGrid, parse, pickLocale, today, weekStart } from './calendar';
 import type { CalendarExpose } from './expose';
 
 defineOptions({ name: 'MCalendar' });
 
-const props = defineProps<{
-  /** Earliest day that can be picked, `YYYY-MM-DD`. */
-  min?: `${number}-${number}-${number}`;
-  /** Latest day that can be picked, `YYYY-MM-DD`. */
-  max?: `${number}-${number}-${number}`;
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** Earliest day that can be picked, `YYYY-MM-DD`. */
+    min?: `${number}-${number}-${number}`;
+    /** Latest day that can be picked, `YYYY-MM-DD`. */
+    max?: `${number}-${number}-${number}`;
+    /** Language of month and weekday names and the week's first day (BCP 47: `ru`, `en-GB`, `he`). Default: `<html lang>`, else the browser's. */
+    locale?: string;
+    /** Accessible name of the previous-month button. */
+    prevLabel?: string;
+    /** Accessible name of the next-month button. */
+    nextLabel?: string;
+  }>(),
+  { prevLabel: 'Previous month', nextLabel: 'Next month' },
+);
 /** The picked day as `YYYY-MM-DD`; `''` while none is. */
 const model = defineModel<string>({ default: '' });
 
 const uid = useId();
 const root = ref<HTMLElement | null>(null);
 
-const locale = new Intl.DateTimeFormat().resolvedOptions().locale;
-const first = weekStart(locale);
-const fmt = (o: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => new Intl.DateTimeFormat(locale, { ...o, timeZone: 'UTC' });
-const monthName = fmt({ month: 'long', year: 'numeric' });
-const fullDate = fmt({ dateStyle: 'full' });
-const dayShort = fmt({ weekday: 'short' });
-const dayLong = fmt({ weekday: 'long' });
-const name = (f: Intl.DateTimeFormat, day: string): string => f.format(parse(day));
+const lang = computed(() => pickLocale(props.locale, typeof document === 'undefined' ? '' : document.documentElement.lang));
+const first = computed(() => weekStart(lang.value));
+const fmt = (o: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => new Intl.DateTimeFormat(lang.value, { ...o, timeZone: 'UTC' });
+const f = computed(() => ({ month: fmt({ month: 'long', year: 'numeric' }), full: fmt({ dateStyle: 'full' }), short: fmt({ weekday: 'short' }), long: fmt({ weekday: 'long' }) }));
+const name = (kind: 'month' | 'full' | 'short' | 'long', day: string): string => f.value[kind].format(parse(day));
 const dayId = (day: string): string => `${uid}-${day}`;
 
 const now = today();
@@ -43,15 +49,15 @@ watch(model, (v) => {
   if (parse(v)) active.value = v;
 });
 
-const days = computed(() => monthGrid(active.value, first));
+const days = computed(() => monthGrid(active.value, first.value));
 const weeks = computed(() => Array.from({ length: 6 }, (_, w) => days.value.slice(w * 7, w * 7 + 7)));
-const weekdays = computed(() => days.value.slice(0, 7).map((d) => ({ short: name(dayShort, d), long: name(dayLong, d) })));
+const weekdays = computed(() => days.value.slice(0, 7).map((d) => ({ short: name('short', d), long: name('long', d) })));
 const month = computed(() => active.value.slice(0, 7));
 const blocked = (day: string): boolean => (props.min !== undefined && day < props.min) || (props.max !== undefined && day > props.max);
 /** Whether the month `n` (±1) away still holds a day that can be picked. */
 const canFlip = (n: number): boolean => !blocked(n > 0 ? addMonths(`${month.value}-01`, 1) : addDays(`${month.value}-01`, -1));
 /** How many days `d` is past the first day of its week. */
-const intoWeek = (d: string): number => ((parse(d)?.getUTCDay() ?? 0) - first + 7) % 7;
+const intoWeek = (d: string): number => ((parse(d)?.getUTCDay() ?? 0) - first.value + 7) % 7;
 
 /** Everything a day cell shows, in one place (a range picker adds its own states here). */
 function cell(day: string): { out: boolean; picked: boolean; today: boolean; blocked: boolean } {
@@ -118,21 +124,21 @@ defineExpose({ focus: focusActive } satisfies CalendarExpose);
 <template>
   <div ref="root" class="m-control m-calendar" role="group" :aria-labelledby="`${uid}-m`">
     <div class="head">
-      <button type="button" class="nav" aria-label="Previous month" :disabled="!canFlip(-1)" @click="flip(-1)">
+      <button type="button" class="nav" :aria-label="props.prevLabel" :disabled="!canFlip(-1)" @click="flip(-1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
       </button>
-      <span :id="`${uid}-m`" class="month" aria-live="polite">{{ name(monthName, `${month}-01`) }}</span>
-      <button type="button" class="nav" aria-label="Next month" :disabled="!canFlip(1)" @click="flip(1)">
+      <span :id="`${uid}-m`" class="month" aria-live="polite">{{ name('month', `${month}-01`) }}</span>
+      <button type="button" class="nav" :aria-label="props.nextLabel" :disabled="!canFlip(1)" @click="flip(1)">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
       </button>
     </div>
     <!-- divs with grid roles, not a <table>: pages often style every table, and those rules would leak in -->
-    <div class="grid" role="grid" :aria-labelledby="`${uid}-m`" @keydown="key">
+    <div role="grid" :aria-labelledby="`${uid}-m`" @keydown="key">
       <div class="week" role="row">
         <span v-for="w in weekdays" :key="w.long" class="wd" role="columnheader" :aria-label="w.long">{{ w.short }}</span>
       </div>
-      <div v-for="week in weeks" :key="week[0]" class="week" role="row">
-        <span v-for="day in week" :key="day" role="gridcell" :aria-selected="cell(day).picked">
+      <div v-for="(week, r) in weeks" :key="week[0]" class="week" role="row">
+        <span v-for="(day, c) in week" :key="day" role="gridcell" :aria-selected="cell(day).picked" :style="{ '--r': r, '--c': c }">
           <button
             :id="dayId(day)"
             type="button"
@@ -140,7 +146,7 @@ defineExpose({ focus: focusActive } satisfies CalendarExpose);
             :class="{ out: cell(day).out, picked: cell(day).picked, today: cell(day).today }"
             :style="cell(day).picked ? { '--s': s } : undefined"
             :tabindex="day === active ? 0 : -1"
-            :aria-label="name(fullDate, day)"
+            :aria-label="name('full', day)"
             :aria-current="cell(day).today ? 'date' : undefined"
             :aria-disabled="cell(day).blocked || undefined"
             @click="pick(day)"
@@ -224,7 +230,12 @@ defineExpose({ focus: focusActive } satisfies CalendarExpose);
   font-variant-numeric: tabular-nums;
   color: inherit;
   cursor: pointer;
-  transform: scale(var(--s, 1));
+  /* The entrance wave: --m-reveal runs 0 → 1 while a popover opens (1 when unset). Each day starts by its distance
+     from the corner nearest the field (--m-flip 1: the field is below), grows with a small overshoot. */
+  --i: calc(var(--c) + var(--r) + var(--m-flip, 0) * (5 - 2 * var(--r)));
+  --l: clamp(0, (var(--m-reveal, 1) - var(--i) * 0.05) / 0.4, 1);
+  opacity: var(--l);
+  transform: scale(calc(var(--s, 1) * (var(--l) + sin(var(--l) * 180deg) * 0.35)));
 }
 .day:hover {
   border-color: var(--m-soft);

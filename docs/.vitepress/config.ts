@@ -1,9 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitepress';
+import { defineConfig, type DefaultTheme } from 'vitepress';
 
 // written by scripts/gen-meta.ts (npm run docs:gen), so the sidebar always lists every component
 const meta = JSON.parse(readFileSync(new URL('../public/meta.json', import.meta.url), 'utf8')) as { components: { name: string; slug: string }[] };
+
+/** Components that are mainly a part of another one are listed under it. */
+const PARENT: Partial<Record<string, string>> = { MCalendar: 'MDate' };
+
+function componentTree(): DefaultTheme.SidebarItem[] {
+  const item = (c: { name: string; slug: string }): DefaultTheme.SidebarItem => {
+    const kids = meta.components.filter((k) => PARENT[k.name] === c.name).map(item);
+    return { text: c.name, link: `/components/${c.slug}`, ...(kids.length > 0 && { items: kids }) };
+  };
+  return meta.components.filter((c) => !PARENT[c.name]).map(item);
+}
 
 export default defineConfig({
   base: '/manga-ui/',
@@ -37,7 +48,7 @@ export default defineConfig({
           { text: 'For agents (MCP, skills)', link: '/guide/agents' },
         ],
       },
-      { text: 'Components', items: meta.components.map((c) => ({ text: c.name, link: `/components/${c.slug}` })) },
+      { text: 'Components', items: componentTree() },
     ],
     socialLinks: [{ icon: 'github', link: 'https://github.com/TAZAQ/manga-ui' }],
     // below 1280px VitePress folds the nav's GitHub icon into a menu; the footer keeps it one tap away

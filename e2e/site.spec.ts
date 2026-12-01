@@ -116,3 +116,11 @@ test('the footer links to the repository and nothing else', async ({ page }) => 
   await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/TAZAQ/manga-ui');
   await expect(footer).toHaveText('GitHub');
 });
+
+test('the sidebar lists MCalendar under MDate', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the sidebar is a drawer on phones');
+  await page.goto('components/calendar');
+  const parent = page.locator('.VPSidebarItem.level-1', { has: page.getByRole('link', { name: 'MDate', exact: true }) });
+  await expect(parent.locator('.VPSidebarItem.level-2').getByRole('link', { name: 'MCalendar' })).toBeVisible();
+  await expect(page.locator('.VPSidebarItem.level-1 > .item').getByRole('link', { name: 'MCalendar' })).toHaveCount(0);
+});
