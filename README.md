@@ -4,7 +4,7 @@
 
 📖 **Docs & live demos:** https://tazaq.github.io/manga-ui/
 
-## The thirteen
+## The fourteen
 
 | Component | Tag | What happens |
 |---|---|---|
@@ -21,6 +21,7 @@
 | `MRating` | `<m-rating>` | Stars pop in one after another; full marks get a burst. |
 | `MToast` | `<m-toast>` | Streaks in as a smear, lands in dust with ズザッ, leaves by shrinking. |
 | `MTooltip` | `<m-tooltip>` | The hint springs out like a speech bubble with puffs and カチッ. |
+| `MDivider` | `<m-divider>` | A rough ink brush stroke; a label lands like a stamp and the brush sweeps out from it. Label at the start, center or end. |
 
 ## Install
 

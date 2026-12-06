@@ -1,7 +1,7 @@
-import { mount, type DOMWrapper } from '@vue/test-utils';
+import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
-import { describe, expect, it } from 'vitest';
-import MangaUi, { liveEffects, MButton, MCalendar, MCheckbox, MDate, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
+import { describe, expect, it, vi } from 'vitest';
+import MangaUi, { clock, liveEffects, MButton, MCalendar, MCheckbox, MDate, MDivider, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
 /** Step the clock, then let Vue flush the re-render. */
@@ -17,7 +17,7 @@ describe('plugin', () => {
   it('registers every component under its M* name', () => {
     const app = createApp({ render: () => null });
     app.use(MangaUi);
-    const names = ['MButton', 'MCalendar', 'MCheckbox', 'MDate', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
+    const names = ['MButton', 'MCalendar', 'MCheckbox', 'MDate', 'MDivider', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
     for (const name of names) expect(app.component(name), name).toBeTruthy();
   });
 });
@@ -400,5 +400,71 @@ describe('MTooltip', () => {
     await btn.trigger('click');
     expect(tip.classes()).toContain('open');
     w.unmount();
+  });
+});
+
+describe('MDivider', () => {
+  const style = (w: VueWrapper, name: string): number => Number((w.get('[role=separator]').element as HTMLElement).style.getPropertyValue(name));
+
+  it('is a separator named by its label; each divider has its own id and its own stroke', () => {
+    const w = mount({ render: () => [h(MDivider, () => 'or'), h(MDivider, () => 'or')] }, attach);
+    const [a, b] = w.findAll('[role=separator]');
+    expect(a?.attributes('aria-orientation')).toBe('horizontal');
+    const id = a?.attributes('aria-labelledby') ?? '';
+    expect(w.get(`[id="${id}"]`).text()).toBe('or');
+    expect(b?.attributes('aria-labelledby')).not.toBe(id);
+    expect(a?.findAll('svg path').map((p) => p.attributes('d'))).not.toEqual(b?.findAll('svg path').map((p) => p.attributes('d')));
+    for (const svg of w.findAll('svg')) expect(svg.attributes('aria-hidden')).toBe('true');
+    w.unmount();
+  });
+  it('keeps a short stroke between a start or end label and the edge', () => {
+    const strokes = (align: 'start' | 'center' | 'end'): string[] => {
+      const w = mount(MDivider, { ...attach, props: { align }, slots: { default: 'Chapter 2' } });
+      const out = w.get('[role=separator]').element.children;
+      const kinds = [...out].map((el) => (el.tagName === 'SPAN' ? 'label' : el.classList.contains('lead') ? 'lead' : 'stroke'));
+      w.unmount();
+      return kinds;
+    };
+    expect(strokes('start')).toEqual(['lead', 'label', 'stroke']);
+    expect(strokes('center')).toEqual(['stroke', 'label', 'stroke']);
+    expect(strokes('end')).toEqual(['stroke', 'label', 'lead']);
+  });
+  it('without a label is one stroke and has no name', () => {
+    const w = mount(MDivider, attach);
+    expect(w.get('[role=separator]').attributes('aria-labelledby')).toBeUndefined();
+    expect(w.findAll('svg')).toHaveLength(1);
+    expect(w.find('.label').exists()).toBe(false);
+    w.unmount();
+  });
+  it('stamps the label and sweeps the brush once it scrolls into view, then lets the clock sleep', async () => {
+    let enter: (e: { isIntersecting: boolean }[]) => void = () => undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof enter) {
+          enter = cb;
+        }
+        observe = (): void => undefined;
+        disconnect = (): void => undefined;
+      },
+    );
+    const w = mount(MDivider, { ...attach, slots: { default: 'or' } });
+    await nextTick();
+    // out of view: nothing drawn yet, the label not inked
+    expect(style(w, '--draw')).toBe(0);
+    expect(w.get('.label').classes()).not.toContain('inked');
+    enter([{ isIntersecting: true }]);
+    await run(0.05);
+    expect(w.get('.label').classes()).toContain('inked');
+    expect(style(w, '--stamp')).toBeGreaterThan(1.05);
+    await run(0.15);
+    expect(style(w, '--draw')).toBeGreaterThan(0);
+    expect(style(w, '--draw')).toBeLessThan(1);
+    await run(1);
+    expect(style(w, '--draw')).toBe(1);
+    expect(style(w, '--stamp')).toBe(1);
+    expect(clock.busy).toBe(false);
+    w.unmount();
+    vi.unstubAllGlobals();
   });
 });

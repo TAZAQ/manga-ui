@@ -55,6 +55,16 @@ test('button: a click throws an impact on a canvas that ignores the pointer', as
   await expect.poll(() => page.evaluate(() => window.mangaFx?.clock.busy), { timeout: 5000 }).toBe(false);
 });
 
+test('divider: a separator named by its label, drawn once it is on screen', async ({ page }) => {
+  await openComponent(page, 'divider');
+  const or = page.getByRole('separator', { name: 'or' });
+  await expect(or).toBeVisible();
+  await expect(page.getByRole('separator', { name: 'Chapter 2' })).toBeVisible();
+  // the brush finishes its sweep and the clock goes back to sleep
+  await expect.poll(() => or.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--draw')), { timeout: 5000 }).toBe('1');
+  await expect.poll(() => page.evaluate(() => window.mangaFx?.clock.busy), { timeout: 5000 }).toBe(false);
+});
+
 test('toggle: keyboard flips the switch', async ({ page }) => {
   await openComponent(page, 'toggle');
   const sw = page.getByRole('switch', { name: 'Notifications' });
