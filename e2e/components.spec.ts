@@ -251,6 +251,13 @@ test.describe('reduced motion', () => {
     await expect(page.getByRole('checkbox', { name: 'Remember me' })).toBeChecked();
     expect(await liveEffects(page)).toBe(0);
   });
+  test('a divider is drawn at once, with no sweep', async ({ page }) => {
+    await openComponent(page, 'divider');
+    const seps = page.locator('.m-stage').getByRole('separator');
+    await expect(seps).toHaveCount(4);
+    for (const sep of await seps.all()) expect(await sep.evaluate((el) => (el as HTMLElement).style.getPropertyValue('--draw'))).toBe('1');
+    expect(await page.evaluate(() => window.mangaFx?.clock.busy)).toBe(false);
+  });
 });
 
 test('toast: flying in never makes the page scroll sideways', async ({ page }) => {
@@ -280,6 +287,6 @@ test('a control at the right edge does not make the page scroll sideways', async
     stage.style.marginRight = `${String(-(innerWidth - stage.getBoundingClientRect().right))}px`;
     window.dispatchEvent(new Event('resize'));
   });
-  await page.waitForTimeout(100);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  // the back layers refit on resize: wait for that, not for a fixed time
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

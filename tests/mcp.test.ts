@@ -1,11 +1,13 @@
 // @vitest-environment node
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /** Talk to the real MCP server over stdio, the way an agent host does. */
+// the meta `npm test` just generated (pretest), not a dist/ left over from an older build
+const meta = new URL('../docs/public/meta.json', import.meta.url).pathname;
+
 async function session(requests: object[]): Promise<{ id: number; result?: Record<string, unknown>; error?: { code: number } }[]> {
-  // the meta `npm test` just generated (pretest), not a dist/ left over from an older build
-  const meta = new URL('../docs/public/meta.json', import.meta.url).pathname;
   const p = spawn(process.execPath, [new URL('../mcp/server.js', import.meta.url).pathname], { env: { ...process.env, MANGA_UI_META: meta } });
   let out = '';
   p.stdout.on('data', (d: Buffer) => (out += d.toString()));
@@ -35,7 +37,9 @@ describe('MCP server', () => {
     const text = (id: number): string => JSON.stringify(res.find((r) => r.id === id)?.result);
     expect(res[0]?.result?.['protocolVersion']).toBe('2025-06-18');
     expect(text(2)).toContain('get_component');
-    expect(text(3).match(/<m-[a-z]+>/g)).toHaveLength(14);
+    const { components } = JSON.parse(readFileSync(meta, 'utf8')) as { components: unknown[] };
+    expect(components.length).toBeGreaterThan(10);
+    expect(text(3).match(/<m-[a-z]+>/g)).toHaveLength(components.length);
     expect(text(4)).toContain('modelValue');
     expect(text(4)).toContain('v-model');
     // only the component's own props: not the native attributes strict templates type for fallthrough

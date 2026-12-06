@@ -1,6 +1,7 @@
 import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
+import * as kit from '../src/index.ts';
 import MangaUi, { clock, liveEffects, MButton, MCalendar, MCheckbox, MDate, MDivider, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
@@ -17,7 +18,8 @@ describe('plugin', () => {
   it('registers every component under its M* name', () => {
     const app = createApp({ render: () => null });
     app.use(MangaUi);
-    const names = ['MButton', 'MCalendar', 'MCheckbox', 'MDate', 'MDivider', 'MInput', 'MProgress', 'MRadio', 'MRating', 'MSlider', 'MTabs', 'MToast', 'MToggle', 'MTooltip'];
+    const names = Object.keys(kit).filter((k) => /^M[A-Z]/.test(k));
+    expect(names).toContain('MDivider');
     for (const name of names) expect(app.component(name), name).toBeTruthy();
   });
 });
@@ -54,9 +56,12 @@ describe('MButton', () => {
     expect(w.find('svg').exists()).toBe(false);
     await w.get('button').trigger('click');
     expect(w.get('button').classes()).not.toContain('inv');
+    await run(3);
     const d = mount(MButton, { ...attach, props: { disabled: true } });
-    await d.get('button').trigger('pointerdown', { button: 0 });
     expect(d.get('button').attributes('disabled')).toBeDefined();
+    // trigger() skips disabled elements, but browsers still deliver pointer events to them
+    d.get('button').element.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }));
+    expect(liveEffects()).toBe(0);
     w.unmount();
     d.unmount();
   });
@@ -330,9 +335,9 @@ describe('MTabs', () => {
     await w.get('[role=tablist]').trigger('keydown', { key: 'End' });
     expect(tabs()[2]).toBe('true/0');
     await w.get('[role=tablist]').trigger('keydown', { key: 'x' });
+    expect(tabs()).toEqual(['false/-1', 'false/-1', 'true/0']);
     await w.findAll('[role=tab]')[0]?.trigger('click');
     expect(w.get('[role=tabpanel]').text()).toBe('Panel One');
-    await run(1);
     w.unmount();
   });
 });
@@ -397,6 +402,7 @@ describe('MTooltip', () => {
     await w.trigger('pointerenter');
     expect(tip.classes()).toContain('open');
     await w.trigger('pointerleave');
+    expect(tip.classes()).not.toContain('open');
     await btn.trigger('click');
     expect(tip.classes()).toContain('open');
     w.unmount();
@@ -404,7 +410,8 @@ describe('MTooltip', () => {
 });
 
 describe('MDivider', () => {
-  const style = (w: VueWrapper, name: string): number => Number((w.get('[role=separator]').element as HTMLElement).style.getPropertyValue(name));
+  // NaN, not 0, when the variable is missing
+  const style = (w: VueWrapper, name: string): number => Number((w.get('[role=separator]').element as HTMLElement).style.getPropertyValue(name) || Number.NaN);
 
   it('is a separator named by its label; each divider has its own id and its own stroke', () => {
     const w = mount({ render: () => [h(MDivider, () => 'or'), h(MDivider, () => 'or')] }, attach);
