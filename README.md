@@ -4,24 +4,7 @@
 
 📖 **Docs & live demos:** https://tazaq.github.io/manga-ui/
 
-## The fourteen
-
-| Component | Tag | What happens |
-|---|---|---|
-| `MButton` | `<m-button>` | Squashes flat, inverts for one frame, a burst goes off behind it, ドン! lands. `done()` puts a check on it. |
-| `MToggle` | `<m-toggle>` | The knob smears across, slams into the end and splashes; the track floods. |
-| `MSlider` | `<m-slider>` | The thumb stretches and lags on a spring; fast drags roll up cumulus, release throws a crescent. |
-| `MCheckbox` | `<m-checkbox>` | Two crescents swing round the box, crystals fly, the tick draws itself, ズザッ. |
-| `MRadio` | `<m-radio>` | The dot springs in with a fan of wedges, two puffs and ポン. |
-| `MInput` | `<m-input>` | Every key kicks up dust at the caret. |
-| `MDate` | `<m-date>` | A native date field (`YYYY-MM-DD`) that opens `MCalendar` for a mouse and the system picker on touch; a picked date lands like a stamp, with a burst and ドン!. |
-| `MCalendar` | `<m-calendar>` | A month grid in the reader's locale with full keyboard; the picked day pops, month flips whoosh. |
-| `MTabs` | `<m-tabs>` | The raised tab slides, stretching, and lands with wedges and a puff. |
-| `MProgress` | `<m-progress>` | A storm cloud rides the edge, pebbles lift, ゴゴゴ; at the end a burst, ドン! and a check. |
-| `MRating` | `<m-rating>` | Stars pop in one after another; full marks get a burst. |
-| `MToast` | `<m-toast>` | Streaks in as a smear, lands in dust with ズザッ, leaves by shrinking. |
-| `MTooltip` | `<m-tooltip>` | The hint springs out like a speech bubble with puffs and カチッ. |
-| `MDivider` | `<m-divider>` | A rough ink brush stroke; a label lands like a stamp and the brush sweeps out from it. Label at the start, center or end. |
+📦 **npm:** https://www.npmjs.com/package/vue-manga-ui
 
 ## Install
 
