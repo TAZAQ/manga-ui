@@ -7,6 +7,7 @@
   --m-pri: #8f8df7;
   --m-on-pri: #ffffff;
   --m-acc: #ff5fa8;
+  --m-danger: #d81f48; /* 5.0:1 on --m-card */
   --m-track: #c9cbe0;
   --m-r: 15px;
   --m-bw: 3.2px;
@@ -24,7 +25,7 @@
 }
 
 /* Dark theme: on .dark (VitePress, VueUse useDark, Tailwind, Nuxt) or [data-theme='dark'], on <html> or any ancestor.
-   Contrast (WCAG): ink/card 13.6, dim/card 7.7, dim/track 5.6, acc/card 6.1. Effects read <html>, so they follow the page's theme. */
+   Contrast (WCAG): ink/card 13.6, dim/card 7.7, dim/track 5.6, acc/card 6.1, danger/card 5.3. Effects read <html>, so they follow the page's theme. */
 :where(.dark, [data-theme='dark']) {
   --m-card: #261b4d;
   --m-ink: #f1edff;
@@ -33,6 +34,7 @@
   --m-pri: #8f8df7;
   --m-on-pri: #14102e;
   --m-acc: #ff6fb3;
+  --m-danger: #ff5c7f;
   --m-track: #3b316f;
   --m-fx-line: #8076ff;
   --m-scheme: dark;

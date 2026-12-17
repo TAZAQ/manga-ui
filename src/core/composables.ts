@@ -13,15 +13,44 @@ export function useFrame(step: (dt: number) => boolean): () => void {
   };
 }
 
+/** The nearest ancestor that clips or scrolls along an axis; null when nothing does below the page. */
+function clipper(c: Element, axis: 'overflowX' | 'overflowY'): Element | null {
+  for (let e = c.parentElement; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e)[axis] !== 'visible') return e;
+  return null;
+}
+
+/** A scrolling box's content size without the back layers in it, which would count themselves in. */
+function contentSize(s: Element): [number, number] {
+  const backs = [...s.querySelectorAll<HTMLElement>('canvas.m-back')];
+  for (const b of backs) b.style.display = 'none';
+  const size: [number, number] = [s.scrollWidth, s.scrollHeight];
+  for (const b of backs) b.style.display = '';
+  return size;
+}
+
 /**
- * The back layer reaches 160px past the control so bursts can leave it. Near the right edge of the page that
- * box would make the whole page scroll sideways, so it is cut at the page edge. Drawing is unaffected: the
- * engine maps effects through the canvas's real rectangle every frame.
+ * The back layer reaches 160px past the control so bursts can leave it. Where that box would make something
+ * scroll, it is cut at that thing's edge: the page sideways (near its right edge), or a scrolling box either way
+ * (a dialog, a card with overflow: auto), which a drag would otherwise scroll. Behind overflow: clip it stays whole.
+ * Drawing is unaffected: the engine maps effects through the canvas's real rectangle every frame.
  */
-function fitToPage(c: HTMLCanvasElement): void {
+function fitLayer(c: HTMLCanvasElement): void {
   c.style.width = '';
-  const over = c.getBoundingClientRect().right + scrollX - document.documentElement.clientWidth;
-  if (over > 0) c.style.width = `${String(Math.max(0, c.offsetWidth - over))}px`;
+  c.style.height = '';
+  const r = c.getBoundingClientRect();
+  const over = (axis: 'overflowX' | 'overflowY'): number => {
+    const s = clipper(c, axis);
+    // the page: only sideways, as a page grows down anyway
+    if (!s) return axis === 'overflowX' ? r.right + scrollX - document.documentElement.clientWidth : 0;
+    if (getComputedStyle(s)[axis] === 'clip') return 0;
+    const [w, h] = contentSize(s);
+    const b = s.getBoundingClientRect();
+    return axis === 'overflowX' ? r.right - b.left - s.clientLeft + s.scrollLeft - w : r.bottom - b.top - s.clientTop + s.scrollTop - h;
+  };
+  const x = over('overflowX');
+  const y = over('overflowY');
+  if (x > 0) c.style.width = `${String(Math.max(0, c.offsetWidth - x))}px`;
+  if (y > 0) c.style.height = `${String(Math.max(0, c.offsetHeight - y))}px`;
 }
 
 /** A canvas inside the component, behind it, that effects can be drawn on. */
@@ -30,7 +59,7 @@ export function useBackLayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>): S
   // shortcut: refits on resize of the window or the control; a control moved by layout around it without resizing keeps its old cut until then
   let observer: ResizeObserver | undefined;
   const fit = (): void => {
-    if (canvas.value) fitToPage(canvas.value);
+    if (canvas.value) fitLayer(canvas.value);
   };
   onMounted(() => {
     const c = canvas.value;

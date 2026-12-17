@@ -290,3 +290,142 @@ test('a control at the right edge does not make the page scroll sideways', async
   // the back layers refit on resize: wait for that, not for a fixed time
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('modal: cuts in over the page without moving it, holds the scroll, and gives the focus back', async ({ page, isMobile }) => {
+  await openComponent(page, 'modal');
+  const layout = (): Promise<number[]> =>
+    page.evaluate(() => {
+      const r = (s: string): number[] => {
+        const b = document.querySelector(s)?.getBoundingClientRect();
+        return b ? [b.left, b.width] : [];
+      };
+      return [document.documentElement.clientWidth, document.documentElement.scrollWidth, ...r('.VPNavBar'), ...r('.m-stage')];
+    });
+  await page.evaluate(() => {
+    scrollTo(0, 120);
+  });
+  const before = await layout();
+  const y = await page.evaluate(() => scrollY);
+  const opener = page.getByRole('button', { name: 'Open modal' });
+  await opener.click();
+  const dlg = page.getByRole('dialog', { name: 'Next episode' });
+  await expect(dlg).toBeVisible();
+  expect(await layout()).toEqual(before);
+  const a11y = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+  expect(a11y.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  // effects of the buttons inside draw over the dialog, not under it
+  await expect(page.locator('canvas.m-fx')).toHaveJSProperty('popover', 'manual');
+  expect(await page.locator('canvas.m-fx').evaluate((c) => c.matches(':popover-open'))).toBe(true);
+  // the backdrop does nothing, the page does not scroll under it
+  await page.mouse.click(10, 10);
+  if (!isMobile) await page.mouse.wheel(0, 600);
+  await page.keyboard.press('PageDown');
+  await page.waitForTimeout(300);
+  await expect(dlg).toBeVisible();
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await page.keyboard.press('Escape');
+  await expect(dlg).toBeHidden();
+  await expect(opener).toBeFocused();
+  expect(await layout()).toEqual(before);
+});
+
+test('dialog: a prompt checks its field on Enter and answers with the value', async ({ page, browserName }) => {
+  await openComponent(page, 'dialog');
+  await page.getByRole('button', { name: 'Rename' }).click();
+  const dlg = page.getByRole('alertdialog', { name: 'Rename chapter' });
+  const field = dlg.getByLabel('Chapter title');
+  await expect(field).toBeFocused();
+  // axe crashes Playwright's Firefox on this page (the page itself runs fine there); the other engines check it
+  if (browserName !== 'firefox') {
+    const a11y = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+    expect(a11y.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  }
+  await field.fill('ab');
+  await field.press('Enter');
+  await expect(field).toHaveAttribute('aria-invalid', 'true');
+  await expect(field).toHaveAccessibleDescription('At least 3 characters.');
+  await field.fill('Night run');
+  await field.press('Enter');
+  await expect(dlg).toBeHidden();
+  await expect(page.locator('.m-stage output')).toHaveText('{"confirmed":true,"canceled":false,"closed":false,"value":"Night run"}');
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await expect(page.getByRole('button', { name: 'Keep it' })).toBeFocused();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('.m-stage output')).toHaveText('{"confirmed":false,"canceled":true,"closed":true}');
+});
+
+test('modal: a band taller than a small phone scrolls as a whole, title clear of the form', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openComponent(page, 'modal');
+  await page.getByRole('button', { name: 'Big form, confirm on cancel' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Book the night train' });
+  await expect(dlg).toBeVisible();
+  const box = await dlg.evaluate((d) => {
+    const title = d.querySelector('h2')?.getBoundingClientRect();
+    const r = d.querySelector('.body')?.getBoundingClientRect();
+    return { titleBottom: title?.bottom ?? 0, bodyTop: r?.top ?? 0, scrolls: d.scrollHeight > d.clientHeight, wide: d.scrollWidth > d.clientWidth };
+  });
+  expect(box.titleBottom).toBeLessThanOrEqual(box.bodyTop);
+  expect(box.scrolls).toBe(true);
+  expect(box.wide).toBe(false);
+  // its end is reachable: the last button scrolls into view and works
+  await dlg.getByText('I accept').click();
+  await dlg.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dlg).toBeHidden();
+});
+
+test('modal: a pressed button inside is not clipped, and its back layer does not make the dialog scroll', async ({ page, isMobile }) => {
+  await openComponent(page, 'modal');
+  await page.getByRole('button', { name: 'Open modal' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Next episode' });
+  await expect(dlg).toBeVisible();
+  // the burst behind the button has room: its canvas was not cut to nothing while the band slid in
+  const board = dlg.getByRole('button', { name: 'Board' });
+  const back = await dlg.locator('canvas.m-back').evaluate((c) => c.getBoundingClientRect().width);
+  expect(back).toBeGreaterThan((await board.boundingBox())?.width ?? Infinity);
+  const overflow = (): Promise<number[]> => dlg.evaluate((d) => [d.scrollWidth - d.clientWidth, d.scrollHeight - d.clientHeight, d.scrollLeft, d.scrollTop]);
+  // nothing between the button and the dialog clips: a pressed, widened button stays whole
+  expect(await board.evaluate((el) => {
+    for (let e = el.parentElement; e && e.tagName !== 'DIALOG'; e = e.parentElement) if (/hidden|auto|scroll/.test(getComputedStyle(e).overflowX + getComputedStyle(e).overflowY)) return e.className;
+    return '';
+  })).toBe('');
+  expect(await overflow()).toEqual([0, 0, 0, 0]);
+  if (!isMobile) {
+    // press on the button and drag away: the browser would autoscroll a scrollable body
+    const b = await board.boundingBox();
+    if (!b) throw new Error('no Board button');
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(b.x + b.width + 260, b.y + b.height + 200, { steps: 12 });
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    expect(await overflow()).toEqual([0, 0, 0, 0]);
+  }
+});
+
+test('modal: a dialog opened from a modal stacks on top, closes alone and hands the focus back', async ({ page }) => {
+  await openComponent(page, 'modal');
+  const opener = page.getByRole('button', { name: 'Big form, confirm on cancel' });
+  await opener.click();
+  const form = page.getByRole('dialog', { name: 'Book the night train' });
+  await form.getByLabel('Full name').fill('Kei');
+  const cancel = form.getByRole('button', { name: 'Cancel' });
+  await cancel.click();
+  const ask = page.getByRole('alertdialog', { name: 'Drop the booking?' });
+  await expect(ask).toBeVisible();
+  await expect(ask.getByRole('button', { name: 'Keep editing' })).toBeFocused();
+  // the one underneath is inert: its fields cannot be reached
+  await page.keyboard.press('Tab');
+  await expect(form.getByLabel('Full name')).not.toBeFocused();
+  // Escape closes the top one only
+  await page.keyboard.press('Escape');
+  await expect(ask).toBeHidden();
+  await expect(form).toBeVisible();
+  await expect(cancel).toBeFocused();
+  await expect(form.getByLabel('Full name')).toHaveValue('Kei');
+
+  await cancel.click();
+  await page.getByRole('alertdialog', { name: 'Drop the booking?' }).getByRole('button', { name: 'Drop it' }).click();
+  await expect(form).toBeHidden();
+  await expect(opener).toBeFocused();
+});

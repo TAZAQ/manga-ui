@@ -66,11 +66,24 @@ function ensureFront(): void {
   const c = document.createElement('canvas');
   c.className = 'm-fx';
   c.setAttribute('aria-hidden', 'true');
-  c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483000';
+  c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;margin:0;border:0;padding:0;background:none;overflow:visible;pointer-events:none;z-index:2147483000';
   document.body.append(c);
+  // a manual popover sits on the top layer, so effects draw over modal dialogs too (raiseFront keeps it over a newer one)
+  if ('showPopover' in c) {
+    c.popover = 'manual';
+    c.showPopover();
+  }
   front.canvas = c;
   addEventListener('resize', resize);
   resize();
+}
+
+/** Put the front layer back on top of the top layer: call it right after opening a modal dialog, or its effects draw under the dialog. */
+export function raiseFront(): void {
+  const c = front.canvas;
+  if (c?.popover !== 'manual') return;
+  c.hidePopover();
+  c.showPopover();
 }
 
 /** Register a canvas inside a component as a back layer. Call `removeLayer` on unmount. */

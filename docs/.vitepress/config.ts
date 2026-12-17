@@ -6,7 +6,7 @@ import { defineConfig, type DefaultTheme } from 'vitepress';
 const meta = JSON.parse(readFileSync(new URL('../public/meta.json', import.meta.url), 'utf8')) as { components: { name: string; slug: string }[] };
 
 /** Components that are mainly a part of another one are listed under it. */
-const PARENT: Partial<Record<string, string>> = { MCalendar: 'MDate' };
+const PARENT: Partial<Record<string, string>> = { MCalendar: 'MDate', MDialog: 'MModal' };
 
 function componentTree(): DefaultTheme.SidebarItem[] {
   const item = (c: { name: string; slug: string }): DefaultTheme.SidebarItem => {

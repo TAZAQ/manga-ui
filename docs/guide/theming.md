@@ -18,6 +18,7 @@ Every color and size is a CSS variable with the `--m-` prefix. Defaults are decl
 | `--m-soft` | `#b8b3ff` | hard drop shadows |
 | `--m-pri` | `#8f8df7` | fills |
 | `--m-acc` | `#ff5fa8` | accents |
+| `--m-danger` | `#d81f48` | destructive actions: a `danger` modal's title and stripes |
 | `--m-track` | `#c9cbe0` | empty tracks |
 | `--m-r` | `15px` | corner radius |
 | `--m-bw` | `3.2px` | border width |

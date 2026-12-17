@@ -2,7 +2,7 @@ import { mount, type DOMWrapper, type VueWrapper } from '@vue/test-utils';
 import { createApp, defineComponent, h, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import * as kit from '../src/index.ts';
-import MangaUi, { clock, liveEffects, MButton, MCalendar, MCheckbox, MDate, MDivider, MInput, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
+import MangaUi, { clock, dialog, liveEffects, MButton, MCalendar, MCheckbox, MDate, MDialog, MDivider, MInput, MModal, MProgress, MRadio, MRating, MSlider, MTabs, MToast, MToggle, MTooltip } from '../src/index.ts';
 import { run as tick } from './setup.ts';
 
 /** Step the clock, then let Vue flush the re-render. */
@@ -385,6 +385,201 @@ describe('MToast', () => {
     expect(w.get('.card').text()).toBe('Two');
     expect(w.get('.card').isVisible()).toBe(true);
     w.unmount();
+  });
+});
+
+/** Let an opening dialog mount its content and call showModal(). */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 4; i++) await nextTick();
+}
+const wheel = (el: Element): boolean => {
+  const e = new Event('wheel', { bubbles: true, cancelable: true });
+  el.dispatchEvent(e);
+  return e.defaultPrevented;
+};
+const cancel = (el: Element): boolean => {
+  const e = new Event('cancel', { cancelable: true });
+  el.dispatchEvent(e);
+  return e.defaultPrevented;
+};
+
+describe('MModal', () => {
+  it('opens a modal dialog named by its title, cuts in with effects and settles in place', async () => {
+    const w = mount(MModal, { ...attach, props: { title: 'Next episode', modelValue: true }, slots: { default: '<p>Grab a seat</p>' } });
+    await settle();
+    const d = w.get('dialog');
+    expect(d.element.open).toBe(true);
+    expect(d.attributes('aria-labelledby')).toBe(w.get('h2').attributes('id'));
+    expect(w.get('h2').text()).toBe('Next episode');
+    expect(w.text()).toContain('Grab a seat');
+    expect(liveEffects()).toBeGreaterThan(0);
+    await run(1.5);
+    expect(d.element.style.getPropertyValue('--pop')).toBe('1.0000');
+    w.unmount();
+  });
+  it('✕ and Escape close it: it slides out, then the dialog closes and `closed` fires', async () => {
+    const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: true, 'onUpdate:modelValue': (v: boolean) => w.setProps({ modelValue: v }) } });
+    await settle();
+    await w.get('button.x').trigger('click');
+    expect(w.emitted('update:modelValue')).toEqual([[false]]);
+    await run(0.1);
+    expect(w.get('dialog').element.open).toBe(true); // still sliding out
+    await run(0.4);
+    expect(w.get('dialog').element.open).toBe(false);
+    expect(w.emitted('closed')).toHaveLength(1);
+    expect(w.find('h2').exists()).toBe(false);
+
+    await w.setProps({ modelValue: true });
+    await settle();
+    expect(cancel(w.get('dialog').element)).toBe(true); // Escape: the browser's own close is held for the slide-out
+    expect(w.emitted('update:modelValue')).toEqual([[false], [false]]);
+    w.unmount();
+  });
+  it('one that must be answered has no ✕ and stays open on Escape', async () => {
+    const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: true, dismissible: false } });
+    await settle();
+    expect(w.find('button.x').exists()).toBe(false);
+    expect(cancel(w.get('dialog').element)).toBe(true);
+    expect(w.emitted('update:modelValue')).toBeUndefined();
+    expect(w.get('dialog').element.open).toBe(true);
+    w.unmount();
+  });
+  it('holds the page still while open without touching its overflow, and lets go after', async () => {
+    const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: true } });
+    await settle();
+    expect(wheel(w.get('.veil').element)).toBe(true);
+    expect(document.documentElement.style.overflow).toBe('');
+    await w.setProps({ modelValue: false });
+    await run(0.5);
+    expect(wheel(document.body)).toBe(false);
+    w.unmount();
+  });
+  it('gives the focus back to the button that opened it', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    opener.focus();
+    const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: false }, slots: { default: '<input>' } });
+    await w.setProps({ modelValue: true });
+    await settle();
+    w.get('input').element.focus();
+    await w.setProps({ modelValue: false });
+    await run(0.5);
+    expect(document.activeElement).toBe(opener);
+    w.unmount();
+    opener.remove();
+  });
+  it('lifts the effects layer above the dialog it just opened', async () => {
+    const order: string[] = [];
+    const modal = vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      order.push('dialog');
+      this.setAttribute('open', '');
+    });
+    const pop = vi.spyOn(HTMLElement.prototype, 'showPopover');
+    pop.mockImplementation(function (this: HTMLElement) {
+      order.push(this.className);
+    });
+    const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: true } });
+    await settle();
+    expect(document.querySelector('canvas.m-fx')?.getAttribute('popover')).toBe('manual');
+    expect(order.at(-1)).toBe('m-fx');
+    expect(order.indexOf('dialog')).toBeLessThan(order.lastIndexOf('m-fx'));
+    w.unmount();
+    modal.mockRestore();
+    pop.mockRestore();
+  });
+});
+
+describe('MDialog and dialog.open()', () => {
+  const open = (): HTMLDialogElement => {
+    const d = [...document.querySelectorAll('dialog')].at(-1);
+    if (!d) throw new Error('no dialog');
+    return d;
+  };
+  const button = (text: string): HTMLButtonElement => {
+    const b = [...open().querySelectorAll('button')].find((x) => x.textContent.trim() === text || x.getAttribute('aria-label') === text);
+    if (!b) throw new Error(`no ${text} button`);
+    return b;
+  };
+  const submit = (): void => {
+    open().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+  };
+
+  it('resolves to confirmed, canceled or closed; closed always comes with canceled', async () => {
+    const yes = dialog.open({ title: 'Board?' });
+    await settle();
+    submit();
+    expect(await yes).toEqual({ confirmed: true, canceled: false, closed: false });
+    await run(0.5);
+
+    const no = dialog.open({ title: 'Board?' });
+    await settle();
+    button('No').click();
+    expect(await no).toEqual({ confirmed: false, canceled: true, closed: false });
+    await run(0.5);
+
+    const x = dialog.open({ title: 'Board?', closeLabel: 'Schließen' });
+    await settle();
+    button('Schließen').click();
+    expect(await x).toEqual({ confirmed: false, canceled: true, closed: true });
+    await run(0.5);
+
+    const esc = dialog.open({ title: 'Board?' });
+    await settle();
+    cancel(open());
+    expect(await esc).toEqual({ confirmed: false, canceled: true, closed: true });
+    await run(0.5);
+    // each one cleaned up after itself
+    expect(document.querySelectorAll('dialog')).toHaveLength(0);
+  });
+  it('is an alertdialog described by its text; a danger one focuses No first', async () => {
+    const done = dialog.open({ title: 'Delete it?', text: 'No way back.', tone: 'danger', confirm: 'Delete', cancel: 'Keep' });
+    await settle();
+    const d = open();
+    expect(d.getAttribute('role')).toBe('alertdialog');
+    expect(document.getElementById(d.getAttribute('aria-describedby') ?? '')?.textContent).toBe('No way back.');
+    expect(d.classList).toContain('danger');
+    expect(button('Keep').hasAttribute('autofocus')).toBe(true);
+    expect(button('Delete').hasAttribute('autofocus')).toBe(false);
+    button('Keep').click();
+    await done;
+  });
+  it('cancel: false leaves a single button', async () => {
+    const done = dialog.open({ title: 'Saved', confirm: 'OK', cancel: false });
+    await settle();
+    expect([...open().querySelectorAll('.actions button')].map((b) => b.textContent.trim())).toEqual(['OK']);
+    submit();
+    expect(await done).toEqual({ confirmed: true, canceled: false, closed: false });
+  });
+  it('validate holds a bad value back with an error on the field, then lets a good one through with its value', async () => {
+    const done = dialog.open({ title: 'Rename', input: { label: 'Name', value: 'ab', validate: (v) => (v.length < 3 ? 'Too short' : undefined) } });
+    await settle();
+    const input = open().querySelector('input');
+    if (!input) throw new Error('no input');
+    expect(input.hasAttribute('autofocus')).toBe(true);
+    submit();
+    await nextTick();
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toBe('Too short');
+    expect(open().open).toBe(true);
+    input.value = 'abc';
+    input.dispatchEvent(new Event('input'));
+    await nextTick();
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    submit();
+    expect(await done).toEqual({ confirmed: true, canceled: false, closed: false, value: 'abc' });
+  });
+  it('works as a component with v-model too', async () => {
+    const w = mount(MDialog, { ...attach, props: { title: 'Q', modelValue: true } });
+    await settle();
+    submit();
+    await nextTick();
+    expect(w.emitted('update:modelValue')).toEqual([[false]]);
+    w.unmount();
+  });
+  it('the plugin puts dialog on $dialog', () => {
+    const app = createApp({ render: () => null });
+    app.use(MangaUi);
+    expect(app.config.globalProperties.$dialog).toBe(dialog);
   });
 });
 

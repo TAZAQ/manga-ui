@@ -17,3 +17,8 @@ export interface CalendarExpose {
   /** Move keyboard focus to the active day (the picked one, else today). */
   focus: () => void;
 }
+/** What a template ref to `<MModal>` gives you. */
+export interface ModalExpose {
+  /** Shake the panel: a "no". */
+  shake: () => void;
+}
