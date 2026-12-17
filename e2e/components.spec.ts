@@ -237,6 +237,30 @@ test('toast: shows and leaves', async ({ page }) => {
   await expect(page.locator('.m-toast .card')).toBeHidden({ timeout: 6000 });
 });
 
+test('toast: shown while a modal dialog is open, it is seen over the modal', async ({ page }) => {
+  await openComponent(page, 'toast');
+  const button = page.getByRole('button', { name: 'Show toast' });
+  // any modal dialog on the page; the button under it is inert, so press it from script
+  await page.evaluate(() => {
+    const d = document.createElement('dialog');
+    d.style.cssText = 'width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000';
+    document.body.append(d);
+    d.showModal();
+  });
+  await button.evaluate((b) => {
+    (b as HTMLButtonElement).click();
+  });
+  await expect(page.getByRole('status')).toHaveText('Saved!');
+  const card = page.locator('.card').filter({ hasText: 'Saved!' });
+  // settled in place: the topmost thing at its center is the card, not the dialog over it
+  const onTop = (): Promise<boolean> =>
+    card.evaluate((c) => {
+      const r = c.getBoundingClientRect();
+      return c.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+  await expect.poll(onTop).toBe(true);
+});
+
 test('progress: runs to the end and lands a check', async ({ page }) => {
   await openComponent(page, 'progress');
   await page.getByRole('button', { name: 'Upload' }).click();

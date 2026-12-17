@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
  * A notification that streaks in as a smear, lands in dust with ズザッ, wobbles and leaves by shrinking.
- * Place it where toasts should appear and call `show('Saved')`. It is a polite live region.
+ * Place it where toasts should appear and call `show('Saved')`. It is a polite live region. Shown while a modal
+ * dialog is open, it moves into that dialog, at the same spot on screen: over its veil, and not inert.
  */
-import { ref } from 'vue';
+import { nextTick, ref } from 'vue';
 import { later } from '../core/clock';
 import { useFrame } from '../core/composables';
 import { at, puff, speedLines, wobble } from '../core/fx';
@@ -22,7 +23,11 @@ const props = withDefaults(
 );
 
 const root = ref<HTMLElement | null>(null);
+const live = ref<HTMLElement | null>(null);
 const card = ref<HTMLElement | null>(null);
+/** The open modal dialog the toast sits in; null while it sits where it was placed. */
+const lift = ref<HTMLElement | null>(null);
+const spot = ref({});
 const message = ref('');
 const open = ref(false);
 const x = new Spring(1, 260, 16);
@@ -39,7 +44,7 @@ const wakeUp = useFrame((dt) => {
   if (!landed && px < 0.03 && root.value && card.value) {
     landed = true;
     // where the card comes to rest: the wrapper is never transformed and centers the card; the card itself is still smeared
-    const c = { ...at(root.value), w: card.value.offsetWidth, h: card.value.offsetHeight };
+    const c = { ...at(live.value ?? root.value), w: card.value.offsetWidth, h: card.value.offsetHeight };
     puff(c.x - c.w / 2, c.y + c.h / 2, { size: 9, n: 4, vx: -30, vy: -12, life: 0.7 });
     puff(c.x + c.w / 2, c.y + c.h / 2, { size: 9, n: 4, vx: 30, vy: -12, life: 0.7 });
     wobble(c.x + c.w / 2 + 6, c.y, { dir: 1, r: 12 });
@@ -49,10 +54,32 @@ const wakeUp = useFrame((dt) => {
   return !(x.settled && size.settled);
 });
 
+/**
+ * Everything outside an open modal dialog is inert and under its veil: the topmost one (the last in the document,
+ * shortcut: not always the last opened) that does not already hold the toast.
+ */
+function modal(): HTMLElement | null {
+  const d = [...document.querySelectorAll('dialog')].findLast((e) => e.matches(':modal'));
+  return d && root.value && !d.contains(root.value) ? d : null;
+}
+
 /** Show `text`. Showing again while open replaces the text and restarts the timer. */
 function show(text: string): void {
   const run = ++seq;
-  message.value = text;
+  const to = modal();
+  const moved = to !== lift.value;
+  if (to && root.value) {
+    const b = root.value.getBoundingClientRect();
+    spot.value = { left: `${String(b.left)}px`, top: `${String(b.top)}px`, width: `${String(b.width)}px` };
+  }
+  lift.value = to;
+  // a live region that has just moved is announced only once it changes after the move
+  if (moved) {
+    message.value = '';
+    void nextTick(() => {
+      if (run === seq) message.value = text;
+    });
+  } else message.value = text;
   open.value = true;
   x.set(1);
   x.to = 0;
@@ -80,16 +107,25 @@ defineExpose({ show, hide } satisfies ToastExpose);
 </script>
 
 <template>
-  <div ref="root" class="m-control m-toast" role="status" aria-live="polite">
-    <div v-show="open" ref="card" class="card" :style="style">{{ message }}</div>
+  <div ref="root" class="m-control m-toast">
+    <Teleport :to="lift" :disabled="!lift">
+      <div ref="live" class="live" :class="{ lifted: lift }" :style="lift ? spot : {}" role="status" aria-live="polite">
+        <div v-show="open" ref="card" class="card" :style="style">{{ message }}</div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <style scoped>
-.m-toast {
+.live {
   display: flex;
   justify-content: center;
   min-height: 1px;
+}
+/* inside a modal dialog: fixed on the spot where it was placed (the page under a modal holds still) */
+.lifted {
+  position: fixed;
+  margin: 0;
 }
 .card {
   padding: 12px 22px;

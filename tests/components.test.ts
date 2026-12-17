@@ -432,6 +432,41 @@ describe('MToast', () => {
     expect(w.get('.card').isVisible()).toBe(true);
     w.unmount();
   });
+  it('shown while a modal is open, it goes into the modal: over its veil and not inert', async () => {
+    // happy-dom does not know :modal; the toast asks it of dialogs only
+    const spy = vi.spyOn(HTMLDialogElement.prototype, 'matches').mockImplementation(function (this: HTMLDialogElement, s: string) {
+      return s === ':modal' && this.open;
+    });
+    const host = defineComponent({
+      data: () => ({ open: true }),
+      render() {
+        return [h(MToast, { duration: 0 }), h(MModal, { title: 'Busy', modelValue: this.open, 'onUpdate:modelValue': (v: boolean) => (this.open = v) })];
+      },
+    });
+    const w = mount(host, attach);
+    try {
+      await settle();
+      const toast = w.findComponent(MToast).vm as unknown as { show: (t: string) => void };
+      const live = (): Element | null => document.querySelector('[role=status]');
+      toast.show('Saved');
+      await nextTick();
+      await nextTick();
+      expect(live()?.closest('dialog')).toBe(document.querySelector('dialog'));
+      expect(live()?.textContent.trim()).toBe('Saved');
+      // the modal gone, the next toast is back where it was placed
+      (w.vm as unknown as { open: boolean }).open = false;
+      await run(1);
+      toast.show('Again');
+      await nextTick();
+      await nextTick();
+      expect(live()?.closest('dialog')).toBeNull();
+      expect(live()?.closest('.m-toast')).not.toBeNull();
+      expect(live()?.textContent.trim()).toBe('Again');
+    } finally {
+      spy.mockRestore();
+      w.unmount();
+    }
+  });
 });
 
 /** Let an opening dialog mount its content and call showModal(). */
