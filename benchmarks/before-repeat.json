@@ -1,0 +1,197 @@
+{
+  "chromium": "160.0.8195.19",
+  "vue": "3.5.47",
+  "jsBytes": 70545,
+  "sha256": "41c6adf90851c9fd2773847d32049fd02efe01097bc0db5f4fbe1e50b3b388ee",
+  "resize": [
+    {
+      "overflow": "visible",
+      "count": 1,
+      "ms": 0.1,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.1,
+        0.1,
+        0.2,
+        0,
+        0.1
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 10,
+      "ms": 0.2,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.2,
+        0.2,
+        0.1,
+        0.1,
+        0.2
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 30,
+      "ms": 0.2,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.2,
+        0.2,
+        0.3,
+        0.2,
+        0.3
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 60,
+      "ms": 0.6,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.6,
+        0.6,
+        0.4,
+        0.6,
+        0.3
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 100,
+      "ms": 0.8,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.6,
+        0.8,
+        0.8,
+        0.8,
+        0.6
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 1,
+      "ms": 0.3,
+      "layouts": 4,
+      "layoutMs": 0.12,
+      "runs": [
+        0.5,
+        0.3,
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 10,
+      "ms": 2.4,
+      "layouts": 42,
+      "layoutMs": 1.43,
+      "runs": [
+        2.3,
+        2.9,
+        2.5,
+        2.4,
+        2.4
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 30,
+      "ms": 28.7,
+      "layouts": 136,
+      "layoutMs": 17.42,
+      "runs": [
+        24.1,
+        30.3,
+        30.7,
+        27.8,
+        28.7
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 60,
+      "ms": 65.5,
+      "layouts": 272,
+      "layoutMs": 39.73,
+      "runs": [
+        64.9,
+        68.8,
+        73.3,
+        60.2,
+        65.5
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 100,
+      "ms": 178.6,
+      "layouts": 442,
+      "layoutMs": 110.18,
+      "runs": [
+        172.7,
+        169.8,
+        185,
+        178.6,
+        179.7
+      ]
+    }
+  ],
+  "idleContexts": 6000,
+  "calendar": {
+    "updates": 62,
+    "formats": 2666
+  },
+  "rating": {
+    "updates": 60,
+    "busy": true,
+    "effects": 0
+  },
+  "timerFrames": 31,
+  "cleanup": [
+    {
+      "cycles": 20,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2039920
+    },
+    {
+      "cycles": 40,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2045064
+    },
+    {
+      "cycles": 60,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2101132
+    },
+    {
+      "cycles": 80,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2100596
+    },
+    {
+      "cycles": 100,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2143152
+    },
+    {
+      "cycles": 120,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2151516
+    }
+  ]
+}

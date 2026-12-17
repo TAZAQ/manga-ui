@@ -1,0 +1,196 @@
+{
+  "chromium": "160.0.8195.19",
+  "vue": "3.5.47",
+  "jsBytes": 70545,
+  "sha256": "41c6adf90851c9fd2773847d32049fd02efe01097bc0db5f4fbe1e50b3b388ee",
+  "resize": [
+    {
+      "overflow": "visible",
+      "count": 1,
+      "ms": 0.1,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.1,
+        0.1,
+        0.2,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 10,
+      "ms": 0.2,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.2,
+        0.2,
+        0.2,
+        0.3,
+        0.6
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 30,
+      "ms": 0.5,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        0.7,
+        0.6,
+        0.3,
+        0.5,
+        0.4
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 60,
+      "ms": 1.1,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        1,
+        1.1,
+        1.2,
+        0.7,
+        1.1
+      ]
+    },
+    {
+      "overflow": "visible",
+      "count": 100,
+      "ms": 1.7,
+      "layouts": 0,
+      "layoutMs": 0,
+      "runs": [
+        1.7,
+        1.8,
+        2,
+        1.7,
+        1
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 1,
+      "ms": 0.4,
+      "layouts": 4,
+      "layoutMs": 0.17,
+      "runs": [
+        0.5,
+        0.4,
+        0.4,
+        0.3,
+        0.5
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 10,
+      "ms": 4.5,
+      "layouts": 42,
+      "layoutMs": 2.65,
+      "runs": [
+        4.3,
+        4.5,
+        4.3,
+        6.9,
+        4.5
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 30,
+      "ms": 52.2,
+      "layouts": 136,
+      "layoutMs": 31.77,
+      "runs": [
+        45.5,
+        52.2,
+        52.3,
+        69.9,
+        49.3
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 60,
+      "ms": 162.1,
+      "layouts": 272,
+      "layoutMs": 100.23,
+      "runs": [
+        162.1,
+        173.8,
+        152.8,
+        164.2,
+        161.8
+      ]
+    },
+    {
+      "overflow": "auto",
+      "count": 100,
+      "ms": 294.9,
+      "layouts": 442,
+      "layoutMs": 185.56,
+      "runs": [
+        277.2,
+        267.9,
+        295.4,
+        294.9,
+        317.4
+      ]
+    }
+  ],
+  "idleContexts": 6000,
+  "calendar": {
+    "updates": 62,
+    "formats": 2666
+  },
+  "rating": {
+    "updates": 60,
+    "busy": true,
+    "effects": 0
+  },
+  "cleanup": [
+    {
+      "cycles": 20,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2038228
+    },
+    {
+      "cycles": 40,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2043356
+    },
+    {
+      "cycles": 60,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2099176
+    },
+    {
+      "cycles": 80,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2098676
+    },
+    {
+      "cycles": 100,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2141456
+    },
+    {
+      "cycles": 120,
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "heapBytes": 2146700
+    }
+  ]
+}

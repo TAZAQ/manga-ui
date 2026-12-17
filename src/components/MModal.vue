@@ -162,7 +162,8 @@ function onCancel(e: Event): void {
 }
 // a <form method="dialog"> inside closes the dialog by itself
 function onNativeClose(): void {
-  if (!shown.value) return;
+  // A queued close can arrive after the parent has already reopened the dialog.
+  if (!shown.value || dlg.value?.open) return;
   seq++;
   model.value = false;
   done();
@@ -210,6 +211,16 @@ defineExpose({ shake } satisfies ModalExpose);
 </template>
 
 <style scoped>
+/* Keep fixed headers in place while the dialog owns the only visible scrollbar. */
+:global(:root.m-modal-lock) {
+  overflow-y: hidden;
+}
+@supports (scrollbar-gutter: stable) {
+  :global(:where(:root.m-modal-gutter)) {
+    scrollbar-gutter: stable;
+  }
+}
+
 /* A band taller than the screen scrolls with the whole dialog: no scroller inside it would clip a pressed button,
    a shadow or a burst. */
 .m-modal {

@@ -69,7 +69,8 @@
     "docs:dev": "npm run docs:gen && vitepress dev docs",
     "docs:build": "npm run docs:gen && vitepress build docs",
     "test:pack": "npm run build && scripts/pack-smoke.sh",
-    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build",
+    "bench": "npm run build >&2 && docker run --rm --network=none --ipc=host --user \"$(id -u):$(id -g)\" -e HOME=/tmp -v \"$PWD\":/work:ro -w /work mcr.microsoft.com/playwright:v1.66.0-noble node scripts/bench.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

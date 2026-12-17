@@ -34,7 +34,7 @@ const on = ref(false);
 ```
 
 - **Types** target `moduleResolution: "bundler"` (Vite, webpack, Rollup), like most Vue libraries.
-- **Zero runtime dependencies** (`vue@^3.5` is a peer). The whole kit is about 16 KB gzipped (JS 13 KB + CSS 2.5 KB); the optional font is another 16 KB.
+- **Zero runtime dependencies** (`vue@^3.5` is a peer). The whole kit is about 27 KB gzipped (JS 23 KB + CSS 4 KB). The optional font adds another 16 KB.
 - **Native underneath:** real buttons, inputs and radios — forms, keyboard and screen readers work. `prefers-reduced-motion` turns effects off; state changes stay.
 - **Theming:** override `--m-*` CSS variables on `:root`. A dark set switches on with the `dark` class or `data-theme="dark"` on `<html>`, the class VitePress, VueUse `useDark()`, Tailwind and Nuxt already set.
 - **Effects API:** `burst`, `puff`, `shards`, `splash`, `slash`, `speedLines`, `ticks`, `wobble`, `sparkle`, `sfx`, `Spring` and the composables are exported for your own elements.
@@ -52,8 +52,11 @@ npm run check           # lint + typecheck + unit tests (coverage) + build
 npm run test:e2e        # Playwright in Chromium, desktop and phone: real input, axe a11y, reduced motion
 npm run test:e2e:docker # in the Playwright image: adds Firefox, WebKit and an iPhone, plus visual snapshots
 npm run test:pack       # install the packed tarball into a fresh app, typecheck and build it
+npm run --silent bench  # measure the production build in Docker and print JSON
 npm run font            # rebuild the M Udar font from scripts/font/glyphs.ts
 ```
+
+See [performance measurements](benchmarks/README.md) for the scenarios and saved results.
 
 Notes, decisions and known limits are tracked as [issues](https://github.com/TAZAQ/manga-ui/issues) on the [project board](https://github.com/users/TAZAQ/projects/2).
 

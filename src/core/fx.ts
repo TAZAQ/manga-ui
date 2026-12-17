@@ -99,9 +99,10 @@ export function removeLayer(L: Layer): void {
 function tick(dt: number): boolean {
   let busy = false;
   for (const L of layers) {
+    if (!L.live.length && !L.dirty) continue;
     const c = L.canvas;
     const g = c?.getContext('2d');
-    if (!c || !g || (!L.live.length && !L.dirty)) continue;
+    if (!c || !g) continue;
     let ox = scrollX;
     let oy = scrollY;
     if (L !== front) {
@@ -121,8 +122,14 @@ function tick(dt: number): boolean {
     L.live = L.live.filter((p) => !p.dead && (p.t += dt) < p.life);
     for (const p of L.live) {
       g.save();
-      p.draw(g, p.t / p.life, p.t);
-      g.restore();
+      try {
+        p.draw(g, p.t / p.life, p.t);
+      } catch (error) {
+        p.dead = true;
+        console.error(error);
+      } finally {
+        g.restore();
+      }
     }
     L.dirty = L.live.length > 0;
     busy ||= L.dirty;

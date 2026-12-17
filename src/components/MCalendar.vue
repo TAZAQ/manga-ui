@@ -45,14 +45,14 @@ const dayId = (day: string): string => `${uid}-${day}`;
 const now = ref(today());
 /** The day keyboard focus sits on; its month is the one shown. */
 const active = ref(clampDate(parse(model.value) ? model.value : now.value, props.min, props.max));
-watch(model, (v) => {
-  if (parse(v)) active.value = v;
+watch([model, () => props.min, () => props.max], ([v, min, max], [previous]) => {
+  active.value = clampDate(v !== previous && parse(v) ? v : active.value, min, max);
 });
 
-const days = computed(() => monthGrid(active.value, first.value));
+const month = computed(() => active.value.slice(0, 7));
+const days = computed(() => monthGrid(`${month.value}-01`, first.value));
 const weeks = computed(() => Array.from({ length: 6 }, (_, w) => days.value.slice(w * 7, w * 7 + 7)));
 const weekdays = computed(() => days.value.slice(0, 7).map((d) => ({ short: name('short', d), long: name('long', d) })));
-const month = computed(() => active.value.slice(0, 7));
 const blocked = (day: string): boolean => (props.min !== undefined && day < props.min) || (props.max !== undefined && day > props.max);
 /** Whether the month `n` (±1) away still holds a day that can be picked. */
 const canFlip = (n: number): boolean => !blocked(n > 0 ? addMonths(`${month.value}-01`, 1) : addDays(`${month.value}-01`, -1));
@@ -65,9 +65,9 @@ function cell(day: string): { out: boolean; picked: boolean; today: boolean; blo
 }
 
 const pop = new Spring(1, 420, 11);
-const s = ref(1);
 const wakeUp = useFrame((dt) => {
-  s.value = pop.step(dt);
+  // Only the picked button scales. Keep frame updates out of the 42-day render.
+  root.value?.style.setProperty('--m-day-scale', String(pop.step(dt)));
   return !pop.settled;
 });
 
@@ -150,7 +150,6 @@ defineExpose({ focus: focusActive } satisfies CalendarExpose);
             type="button"
             class="day"
             :class="{ out: cell(day).out, picked: cell(day).picked, today: cell(day).today }"
-            :style="cell(day).picked ? { '--s': s } : undefined"
             :tabindex="day === active ? 0 : -1"
             :aria-label="name('full', day)"
             :aria-current="cell(day).today ? 'date' : undefined"
@@ -241,7 +240,8 @@ defineExpose({ focus: focusActive } satisfies CalendarExpose);
   --i: calc(var(--c) + var(--r) + var(--m-flip, 0) * (5 - 2 * var(--r)));
   --l: clamp(0, (var(--m-reveal, 1) - var(--i) * 0.05) / 0.4, 1);
   opacity: var(--l);
-  transform: scale(calc(var(--s, 1) * (var(--l) + sin(var(--l) * 180deg) * 0.35)));
+  --s: 1;
+  transform: scale(calc(var(--s) * (var(--l) + sin(var(--l) * 180deg) * 0.35)));
 }
 .day:hover {
   border-color: var(--m-soft);
@@ -253,6 +253,7 @@ defineExpose({ focus: focusActive } satisfies CalendarExpose);
   border-color: var(--m-acc);
 }
 .day.picked {
+  --s: var(--m-day-scale, 1);
   border-color: var(--m-ink);
   background: var(--m-pri);
   color: var(--m-on-pri);

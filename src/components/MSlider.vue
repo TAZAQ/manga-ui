@@ -34,7 +34,10 @@ const props = withDefaults(
 const model = defineModel<number>({ default: 0 });
 
 const thumb = ref<HTMLElement | null>(null);
-const frac = computed(() => clamp((model.value - props.min) / (props.max - props.min || 1)));
+const frac = computed<number>((last) => {
+  const f = (model.value - props.min) / (props.max - props.min || 1);
+  return Number.isFinite(f) ? clamp(f) : last ?? 0;
+});
 const pos = new Spring(frac.value, 260, 19);
 const p = ref(pos.x);
 const vel = ref(0);

@@ -25,6 +25,46 @@ describe('plugin', () => {
 });
 
 describe('MButton', () => {
+  it('measures a shared scroller once per resize and fits both back layers', () => {
+    const w = mount({ render: () => h('div', { style: { overflowX: 'auto', overflowY: 'auto' } }, [h(MButton), h(MButton)]) }, attach);
+    const box = w.get<HTMLElement>('div').element;
+    const canvases = w.findAll('canvas').map((c) => c.element);
+    for (const wrap of w.findAll<HTMLElement>('.m-button-wrap')) {
+      wrap.element.style.overflowX = 'visible';
+      wrap.element.style.overflowY = 'visible';
+    }
+    const width = vi.spyOn(box, 'scrollWidth', 'get').mockImplementation(() => {
+      expect(canvases.every((c) => c.style.display === 'none')).toBe(true);
+      return 100;
+    });
+    const height = vi.spyOn(box, 'scrollHeight', 'get').mockReturnValue(80);
+    for (const canvas of canvases) {
+      vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 20, 200, 150));
+      vi.spyOn(canvas, 'offsetWidth', 'get').mockReturnValue(200);
+      vi.spyOn(canvas, 'offsetHeight', 'get').mockReturnValue(150);
+    }
+    window.dispatchEvent(new Event('resize'));
+    expect(width).toHaveBeenCalledTimes(1);
+    expect(height).toHaveBeenCalledTimes(1);
+    expect(canvases.map((c) => [c.style.width, c.style.height, c.style.display])).toEqual([['90px', '60px', ''], ['90px', '60px', '']]);
+    w.unmount();
+    window.dispatchEvent(new Event('resize'));
+    expect(width).toHaveBeenCalledTimes(1);
+  });
+  it('draws on the current canvas after changing variants', async () => {
+    const w = mount(MButton, attach);
+    const old = w.get('canvas').element;
+    await w.setProps({ variant: 'secondary' });
+    await w.setProps({ variant: 'primary' });
+    const current = w.get('canvas').element;
+    const contexts = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
+    contexts.mockClear();
+    await w.get('button').trigger('click');
+    await run(0.1);
+    w.unmount();
+    expect(contexts.mock.contexts).toContain(current);
+    expect(contexts.mock.contexts).not.toContain(old);
+  });
   it('passes attrs and clicks through to the native button and throws an impact', async () => {
     let clicks = 0;
     const w = mount(MButton, { ...attach, slots: { default: 'Go' }, attrs: { 'aria-label': 'Go now', onClick: () => clicks++ } });
@@ -68,6 +108,25 @@ describe('MButton', () => {
 });
 
 describe('value controls', () => {
+  it('MSlider recovers after an invalid value without keeping the clock awake', async () => {
+    const w = mount(MSlider, { ...attach, props: { modelValue: 25 } });
+    await w.setProps({ modelValue: NaN });
+    await run(0.1);
+    await w.setProps({ modelValue: 60 });
+    await run(2);
+    const style = w.get('.rail').attributes('style');
+    const busy = clock.busy;
+    w.unmount();
+    expect(style).toContain('--p: 0.6');
+    expect(busy).toBe(false);
+  });
+  it('MCalendar moves its active day when limits change without changing the selection', async () => {
+    const w = mount(MCalendar, { ...attach, props: { modelValue: '2026-03-10' } });
+    await w.setProps({ min: '2026-09-01' });
+    expect(w.get('.day[tabindex="0"]').attributes('id')).toMatch(/-2026-09-01$/);
+    expect(w.emitted('update:modelValue')).toBeUndefined();
+    w.unmount();
+  });
   it('MToggle is a switch bound with v-model', async () => {
     const w = mount(MToggle, { ...attach, props: { label: 'Wi-Fi', name: 'wifi', modelValue: false, 'onUpdate:modelValue': (v: boolean) => w.setProps({ modelValue: v }) } });
     const input = w.get('input');
@@ -262,9 +321,11 @@ describe('value controls', () => {
     expect(w.props('modelValue')).toBe('2026-12-20');
     expect(day('2026-12-20').classes()).toContain('picked');
     await run(0.05);
-    expect(day('2026-12-20').attributes('style')).not.toBe('--s: 1;');
+    const scale = (): number => Number(w.get<HTMLElement>('.m-calendar').element.style.getPropertyValue('--m-day-scale'));
+    expect(scale()).toBeGreaterThan(0);
+    expect(scale()).not.toBe(1);
     await run(2);
-    expect(day('2026-12-20').attributes('style')).toBe('--s: 1;');
+    expect(scale()).toBe(1);
     w.unmount();
   });
   it('MCalendar speaks the locale it is given, else <html lang>, and takes its own button labels', async () => {
@@ -341,6 +402,24 @@ describe('value controls', () => {
     expect(w.findAll('.full').every((p) => p.attributes('style')?.includes('scale(1)'))).toBe(true);
     w.unmount();
   });
+  it('MRating settles after removing stars or receiving a value above max', async () => {
+    const w = mount(MRating, { ...attach, props: { max: 5, modelValue: 5 } });
+    await w.setProps({ max: 3, modelValue: 3 });
+    await run(2);
+    const shrunk = clock.busy;
+    await w.setProps({ modelValue: 6 });
+    await run(2);
+    const over = clock.busy;
+    w.unmount();
+    expect([shrunk, over]).toEqual([false, false]);
+  });
+  it('MRating ignores pending pops after unmount', async () => {
+    const w = mount(MRating, { ...attach, props: { max: 5, modelValue: 5 } });
+    await w.setProps({ max: 3, modelValue: 3 });
+    w.unmount();
+    await run(2);
+    expect(clock.busy).toBe(false);
+  });
   it('MRating fills stars added by a larger max', async () => {
     const w = mount(MRating, { ...attach, props: { max: 3, modelValue: 0, 'onUpdate:modelValue': (v: number) => w.setProps({ modelValue: v }) } });
     await w.setProps({ max: 5 });
@@ -389,6 +468,19 @@ describe('MTabs', () => {
 });
 
 describe('MProgress', () => {
+  it('keeps the last valid fraction and never signals completion for NaN', async () => {
+    const w = mount(MProgress, { ...attach, props: { value: 0.25 } });
+    await w.setProps({ value: NaN });
+    await run(0.1);
+    expect(w.emitted('done')).toBeUndefined();
+    expect(w.get('.bar').attributes('aria-valuenow')).toBe('25');
+    await w.setProps({ value: 0.6 });
+    await run(2);
+    expect(clock.busy).toBe(false);
+    await w.setProps({ value: 1 });
+    expect(w.emitted('done')).toHaveLength(1);
+    w.unmount();
+  });
   it('reports progress and emits done once per run', async () => {
     const w = mount(MProgress, { ...attach, props: { label: 'Upload', value: 0 } });
     const bar = w.get('[role=progressbar]');
@@ -485,6 +577,18 @@ const cancel = (el: Element): boolean => {
 };
 
 describe('MModal', () => {
+  it('ignores a queued native close after reopening', async () => {
+    const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: true } });
+    await settle();
+    await w.setProps({ modelValue: false });
+    await run(0.5);
+    await w.setProps({ modelValue: true });
+    await settle();
+    await w.get('dialog').trigger('close');
+    expect(w.get('dialog').element.open).toBe(true);
+    expect(w.emitted('closed')).toHaveLength(1);
+    w.unmount();
+  });
   it('opens a modal dialog named by its title, cuts in with effects and settles in place', async () => {
     const w = mount(MModal, { ...attach, props: { title: 'Next episode', modelValue: true }, slots: { default: '<p>Grab a seat</p>' } });
     await settle();
@@ -525,7 +629,7 @@ describe('MModal', () => {
     expect(w.get('dialog').element.open).toBe(true);
     w.unmount();
   });
-  it('holds the page still while open without touching its overflow, and lets go after', async () => {
+  it('holds the page still without rewriting inline overflow and lets go after', async () => {
     const w = mount(MModal, { ...attach, props: { title: 'T', modelValue: true } });
     await settle();
     expect(wheel(w.get('.veil').element)).toBe(true);
@@ -585,6 +689,21 @@ describe('MDialog and dialog.open()', () => {
     open().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
   };
 
+  it('each stacked dialog points to its own title and description', async () => {
+    const first = dialog.open({ title: 'First', text: 'One' });
+    await settle();
+    const second = dialog.open({ title: 'Second', text: 'Two' });
+    await settle();
+    const d = open();
+    expect(document.getElementById(d.getAttribute('aria-labelledby') ?? '')).toBe(d.querySelector('h2'));
+    expect(document.getElementById(d.getAttribute('aria-describedby') ?? '')).toBe(d.querySelector('p'));
+    button('Yes').click();
+    await second;
+    await run(0.5);
+    button('No').click();
+    await first;
+    await run(0.5);
+  });
   it('resolves to confirmed, canceled or closed; closed always comes with canceled', async () => {
     const yes = dialog.open({ title: 'Board?' });
     await settle();

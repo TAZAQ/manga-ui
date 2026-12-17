@@ -1,7 +1,50 @@
 import { expect, test } from '@playwright/test';
+import { openComponent } from './helpers.ts';
 
 // headless Chromium hides scrollbars by default, which would hide this bug
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+
+test('modal: only the tall form has a scrollbar, and the page keeps its layout', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones use overlay scrollbars');
+  await page.setViewportSize({ width: 1280, height: 650 });
+  await openComponent(page, 'modal');
+  const gutter = (): Promise<number> => page.evaluate(() => innerWidth - document.documentElement.clientWidth);
+  const before = await gutter();
+  test.skip(!before, 'overlay scrollbars take no width');
+  const layout = (): Promise<number[]> => page.evaluate(() => [document.body.offsetWidth, document.querySelector('.VPNavBar')?.clientWidth ?? 0, scrollY]);
+  await page.evaluate(() => {
+    scrollTo(0, 120);
+  });
+  const initial = await layout();
+  await page.getByRole('button', { name: 'Big form, confirm on cancel' }).click();
+  const form = page.getByRole('dialog', { name: 'Book the night train' });
+  await expect(form).toBeVisible();
+  expect(await form.evaluate((d) => d.getBoundingClientRect().width - d.clientWidth)).toBeGreaterThan(0);
+  expect(await gutter()).toBe(0);
+  expect(await layout()).toEqual(initial);
+  await form.getByLabel('Full name').fill('Kei');
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Keep editing' }).click();
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+  expect(await gutter()).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(form).toBeHidden();
+  expect(await gutter()).toBe(before);
+  expect(await layout()).toEqual(initial);
+});
+
+test('modal: a short page gains no gutter and stays locked when the window shrinks', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'phones use overlay scrollbars');
+  await openComponent(page, 'modal');
+  const width = await page.evaluate(() => innerWidth);
+  test.skip(await page.evaluate(() => innerWidth === document.documentElement.clientWidth), 'overlay scrollbars take no width');
+  await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight + 500) });
+  await page.getByRole('button', { name: 'Big form, confirm on cancel' }).click();
+  await expect(page.getByRole('dialog', { name: 'Book the night train' })).toBeVisible();
+  expect(await page.evaluate(() => document.body.offsetWidth)).toBe(width);
+  await page.setViewportSize({ width, height: 650 });
+  expect(await page.evaluate(() => document.documentElement.clientWidth)).toBe(width);
+});
 
 test('opening search does not shift the page sideways', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones use overlay scrollbars');

@@ -37,23 +37,28 @@ const springs: Spring[] = [];
 const spring = (i: number): Spring => (springs[i] ??= new Spring(i < model.value ? 1 : 0, 520, 13));
 const stepAll = (dt: number): number[] => Array.from({ length: props.max }, (_, i) => Math.max(0, spring(i).step(dt)));
 const scale = ref(stepAll(0));
-let seq = 0;
 
 const wakeUp = useFrame((dt) => {
   scale.value = stepAll(dt);
   return springs.some((s) => !s.settled);
 });
 
-watch(model, (n) => {
-  const run = ++seq;
+watch([model, () => props.max], ([value, max], [previous], onCleanup) => {
+  springs.splice(max);
+  const n = Math.min(value, max);
+  let canceled = false;
+  onCleanup(() => {
+    canceled = true;
+  });
   springs.forEach((s, i) => {
-    if (i >= n) s.to = 0;
+    if (i >= n || value === previous) s.to = i < n ? 1 : 0;
   });
   wakeUp();
+  if (value === previous) return;
   for (let i = 0; i < n; i++)
     later(i * 70, () => {
+      if (canceled) return;
       const s = spring(i);
-      if (run !== seq) return;
       s.to = 1;
       s.v += 6;
       wakeUp();

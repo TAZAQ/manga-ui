@@ -1,7 +1,3 @@
-/*
- * The page under a modal stays put without touching its overflow: overflow:hidden on the root drops the scrollbar
- * (or scrollbar-gutter reserves one the page did not have), and the whole page jumps sideways.
- */
 let locks = 0;
 let x = 0;
 let y = 0;
@@ -25,9 +21,13 @@ const keep = (): void => {
 
 /** Holds the page's scroll position until the returned function runs. Nested modals share one lock. */
 export function lockScroll(): () => void {
+  const root = document.documentElement;
   if (locks++ === 0) {
     x = scrollX;
     y = scrollY;
+    // Reserve space only for an existing scrollbar. A short page must not gain a gutter.
+    if (innerWidth > root.clientWidth) root.classList.add('m-modal-gutter');
+    root.classList.add('m-modal-lock');
     addEventListener('wheel', hold, { passive: false });
     addEventListener('touchmove', hold, { passive: false });
     addEventListener('scroll', keep);
@@ -37,6 +37,7 @@ export function lockScroll(): () => void {
     if (done) return;
     done = true;
     if (--locks > 0) return;
+    root.classList.remove('m-modal-lock', 'm-modal-gutter');
     removeEventListener('wheel', hold);
     removeEventListener('touchmove', hold);
     removeEventListener('scroll', keep);

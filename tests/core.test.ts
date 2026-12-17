@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { advance, clock, later, sleep, wake } from '../src/core/clock.ts';
-import { burst, liveEffects, palette, puff, shards, slash, sparkle, speedLines, splash, ticks, wobble } from '../src/core/fx.ts';
+import { burst, createLayer, liveEffects, palette, puff, removeLayer, shards, slash, sparkle, spawn, speedLines, splash, ticks, wobble } from '../src/core/fx.ts';
 import { clamp, easeBack, easeIn, easeOut, lerp, rnd, setSeed } from '../src/core/math.ts';
 import { paintWord, sfx } from '../src/core/sfx.ts';
 import { Spring } from '../src/core/spring.ts';
@@ -38,6 +38,40 @@ describe('Spring', () => {
 });
 
 describe('clock', () => {
+  it('sleeps between timers and wakes for an earlier timer or an animation', () => {
+    vi.useFakeTimers();
+    const frame = vi.spyOn(window, 'requestAnimationFrame');
+    try {
+      clock.paused = false;
+      const seen: string[] = [];
+      later(1000, () => seen.push('late'));
+      vi.advanceTimersByTime(300);
+      expect(frame.mock.calls.length).toBeLessThanOrEqual(1);
+      later(100, () => seen.push('early'));
+      vi.advanceTimersByTime(150);
+      expect(seen).toEqual(['early']);
+      wake(() => {
+        seen.push('frame');
+        return false;
+      });
+      vi.advanceTimersByTime(50);
+      expect(seen).toEqual(['early', 'frame']);
+      clock.paused = true;
+      const paused = clock.now;
+      vi.advanceTimersByTime(2000);
+      expect(clock.now).toBe(paused);
+      clock.paused = false;
+      vi.advanceTimersByTime(400);
+      expect(seen).toEqual(['early', 'frame']);
+      vi.advanceTimersByTime(160);
+      expect(seen).toEqual(['early', 'frame', 'late']);
+      expect(clock.busy).toBe(false);
+    } finally {
+      clock.paused = true;
+      frame.mockRestore();
+      vi.useRealTimers();
+    }
+  });
   it('runs timers in time order on the shared clock', () => {
     const seen: string[] = [];
     later(50, () => seen.push('b'));
@@ -109,6 +143,36 @@ describe('math', () => {
 });
 
 describe('effects', () => {
+  it('skips idle canvas contexts and clears the last dirty frame', () => {
+    const canvas = document.createElement('canvas');
+    const layer = createLayer(canvas);
+    const contexts = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
+    contexts.mockClear();
+    spawn(0.1, () => undefined);
+    run(0.2);
+    const idle = contexts.mock.contexts.includes(canvas);
+    contexts.mockClear();
+    spawn(0.025, () => undefined, layer);
+    run(0.2);
+    removeLayer(layer);
+    expect(idle).toBe(false);
+    expect(contexts.mock.contexts.filter((c) => c === canvas)).toHaveLength(2);
+  });
+  it('isolates a throwing draw callback and restores its canvas state', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const good = vi.fn();
+    const bad = spawn(0.5, () => {
+      throw new Error('bad draw');
+    });
+    spawn(0.1, good);
+    run(1);
+    error.mockRestore();
+    expect(bad.dead).toBe(true);
+    expect(good).toHaveBeenCalled();
+    expect(calls.filter((c) => c === 'restore')).toHaveLength(calls.filter((c) => c === 'save').length);
+    expect(liveEffects()).toBe(0);
+    expect(clock.busy).toBe(false);
+  });
   it('letters in the lettering ink, not the text color, so a dark theme keeps SFX dark', () => {
     const root = document.documentElement.style;
     root.setProperty('--m-ink', '#f1edff');

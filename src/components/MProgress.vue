@@ -29,7 +29,7 @@ const emit = defineEmits<{
 const bar = ref<HTMLElement | null>(null);
 const back = ref<HTMLCanvasElement | null>(null);
 const layer = useBackLayer(back);
-const target = computed(() => clamp(props.value));
+const target = computed<number>((last) => Number.isFinite(props.value) ? clamp(props.value) : last ?? 0);
 const fill = new Spring(target.value, 120, 18);
 const check = new Spring(target.value >= 1 ? 1 : 0, 420, 14);
 const p = ref(fill.x);
@@ -49,8 +49,8 @@ const wakeUp = useFrame((dt) => {
   age += dt;
   p.value = fill.step(dt);
   ok.value = Math.max(0, check.step(dt));
-  const e = edge();
-  if (e && fill.v > 0.02 && fill.x < 0.995) {
+  const e = fill.v > 0.02 && fill.x < 0.995 && (age >= nextCloud || age >= nextRumble) && edge();
+  if (e) {
     if (age >= nextCloud) {
       nextCloud = age + 0.16;
       puff(e.x - 4, e.y - e.h / 2 - 6, { size: rnd(8, 11), n: 5, vx: -18, vy: -10, life: 0.7 });

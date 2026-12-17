@@ -1,4 +1,4 @@
-import { h, ref, render } from 'vue';
+import { createApp, h, ref } from 'vue';
 import MDialog from './MDialog.vue';
 
 /** A field in a dialog: its value comes back in the result. */
@@ -45,6 +45,8 @@ export interface DialogResult {
   value?: string;
 }
 
+let nextDialog = 0;
+
 /** Ready-made dialogs from code. Also `this.$dialog` in templates once the plugin is installed. */
 export const dialog = {
   /** Open an `MDialog` and wait for the answer. One opened while another is open goes on top of it. */
@@ -62,11 +64,14 @@ export const dialog = {
           },
           onResult: resolve,
           onClosed: () => {
-            render(null, host);
+            app.unmount();
             host.remove();
           },
         });
-      render(h(view), host);
+      // Each root starts useId() at zero, even when another dialog is still open.
+      const app = createApp(view);
+      app.config.idPrefix = `m-dialog-${String(++nextDialog)}`;
+      app.mount(host);
     });
   },
 };

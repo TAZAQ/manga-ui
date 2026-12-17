@@ -1,15 +1,17 @@
-import { onBeforeUnmount, onMounted, shallowRef, type Ref, type ShallowRef } from 'vue';
+import { onBeforeUnmount, onMounted, shallowRef, watchPostEffect, type Ref, type ShallowRef } from 'vue';
 import { sleep, wake } from './clock';
 import { createLayer, removeLayer, type Layer } from './fx';
 import { Spring } from './spring';
 
 /** Run `step` on the shared clock while it returns true. Call the returned function to start it again. */
 export function useFrame(step: (dt: number) => boolean): () => void {
+  let disposed = false;
   onBeforeUnmount(() => {
+    disposed = true;
     sleep(step);
   });
   return () => {
-    wake(step);
+    if (!disposed) wake(step);
   };
 }
 
@@ -34,48 +36,74 @@ function contentSize(s: Element): [number, number] {
  * (a dialog, a card with overflow: auto), which a drag would otherwise scroll. Behind overflow: clip it stays whole.
  * Drawing is unaffected: the engine maps effects through the canvas's real rectangle every frame.
  */
-function fitLayer(c: HTMLCanvasElement): void {
-  c.style.width = '';
-  c.style.height = '';
+function measure(c: HTMLCanvasElement, sizes: Map<Element, [number, number]>): () => void {
   const r = c.getBoundingClientRect();
   const over = (axis: 'overflowX' | 'overflowY'): number => {
     const s = clipper(c, axis);
     // the page: only sideways, as a page grows down anyway
     if (!s) return axis === 'overflowX' ? r.right + scrollX - document.documentElement.clientWidth : 0;
     if (getComputedStyle(s)[axis] === 'clip') return 0;
-    const [w, h] = contentSize(s);
+    let size = sizes.get(s);
+    if (!size) sizes.set(s, (size = contentSize(s)));
+    const [w, h] = size;
     const b = s.getBoundingClientRect();
     return axis === 'overflowX' ? r.right - b.left - s.clientLeft + s.scrollLeft - w : r.bottom - b.top - s.clientTop + s.scrollTop - h;
   };
   const x = over('overflowX');
   const y = over('overflowY');
-  if (x > 0) c.style.width = `${String(Math.max(0, c.offsetWidth - x))}px`;
-  if (y > 0) c.style.height = `${String(Math.max(0, c.offsetHeight - y))}px`;
+  const width = x > 0 ? Math.max(0, c.offsetWidth - x) : undefined;
+  const height = y > 0 ? Math.max(0, c.offsetHeight - y) : undefined;
+  return () => {
+    if (width !== undefined) c.style.width = `${String(width)}px`;
+    if (height !== undefined) c.style.height = `${String(height)}px`;
+  };
+}
+
+// Read each scroll box once, with all the cuts reset, before writing any new dimensions.
+function fit(canvases: HTMLCanvasElement[]): void {
+  for (const c of canvases) {
+    c.style.width = '';
+    c.style.height = '';
+  }
+  const sizes = new Map<Element, [number, number]>();
+  const cuts = canvases.map((c) => measure(c, sizes));
+  for (const apply of cuts) apply();
+}
+
+const backs = new Set<HTMLCanvasElement>();
+const resize = (): void => {
+  fit([...backs]);
+};
+let observer: ResizeObserver | undefined;
+
+function fitResized(entries: ResizeObserverEntry[]): void {
+  const changed = new Set(entries.map((entry) => entry.target));
+  fit([...backs].filter((b) => b.parentElement && changed.has(b.parentElement)));
 }
 
 /** A canvas inside the component, behind it, that effects can be drawn on. */
 export function useBackLayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>): ShallowRef<Layer | undefined> {
   const layer = shallowRef<Layer>();
-  // shortcut: refits on resize of the window or the control; a control moved by layout around it without resizing keeps its old cut until then
-  let observer: ResizeObserver | undefined;
-  const fit = (): void => {
-    if (canvas.value) fitLayer(canvas.value);
-  };
-  onMounted(() => {
+  watchPostEffect((cleanup) => {
     const c = canvas.value;
     if (!c) return;
-    layer.value = createLayer(c);
-    fit();
-    addEventListener('resize', fit, { passive: true });
-    if (typeof ResizeObserver !== 'undefined' && c.parentElement) {
-      observer = new ResizeObserver(fit);
-      observer.observe(c.parentElement);
-    }
-  });
-  onBeforeUnmount(() => {
-    if (layer.value) removeLayer(layer.value);
-    removeEventListener('resize', fit);
-    observer?.disconnect();
+    const back = createLayer(c);
+    layer.value = back;
+    if (!backs.size) addEventListener('resize', resize, { passive: true });
+    backs.add(c);
+    // shortcut: refits when the control resizes, a layout-only move waits for the next resize
+    const parent = c.parentElement;
+    if (parent && typeof ResizeObserver !== 'undefined') {
+      observer ??= new ResizeObserver(fitResized);
+      observer.observe(parent);
+    } else fit([c]);
+    cleanup(() => {
+      removeLayer(back);
+      layer.value = undefined;
+      backs.delete(c);
+      if (parent) observer?.unobserve(parent);
+      if (!backs.size) removeEventListener('resize', resize);
+    });
   });
   return layer;
 }
