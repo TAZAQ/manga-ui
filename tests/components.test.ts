@@ -130,7 +130,7 @@ describe('value controls', () => {
   it('MDate keeps the value as YYYY-MM-DD, forwards attrs and stamps a picked date', async () => {
     const w = mount(MDate, {
       ...attach,
-      props: { label: 'Due', min: '2026-01-01', max: '2026-12-31', name: 'due', modelValue: '2026-06-15', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+      props: { label: 'Due', min: '2026-01-01' as const, max: '2026-12-31' as const, name: 'due', modelValue: '2026-06-15', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
       attrs: { required: '' },
     });
     const input = w.get('input');
@@ -156,7 +156,7 @@ describe('value controls', () => {
   it('MDate opens MCalendar from its button and Alt+Down, and a picked day lands in the field', async () => {
     const w = mount(MDate, {
       ...attach,
-      props: { label: 'Due', min: '2026-06-03', modelValue: '2026-06-15', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
+      props: { label: 'Due', min: '2026-06-03' as const, modelValue: '2026-06-15', 'onUpdate:modelValue': (v: string) => w.setProps({ modelValue: v }) },
     });
     const sheet = w.get('[role="dialog"]');
     const opener = w.get('button.opener');
