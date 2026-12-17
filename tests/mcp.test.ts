@@ -1,14 +1,22 @@
 // @vitest-environment node
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /** Talk to the real MCP server over stdio, the way an agent host does. */
 // the meta `npm test` just generated (pretest), not a dist/ left over from an older build
-const meta = new URL('../docs/public/meta.json', import.meta.url).pathname;
+const meta = join(import.meta.dirname, '..', 'docs', 'public', 'meta.json');
+const server = join(import.meta.dirname, '..', 'mcp', 'server.js');
 
-async function session(requests: object[]): Promise<{ id: number; result?: Record<string, unknown>; error?: { code: number } }[]> {
-  const p = spawn(process.execPath, [new URL('../mcp/server.js', import.meta.url).pathname], { env: { ...process.env, MANGA_UI_META: meta } });
+interface Reply {
+  id: number;
+  result?: Record<string, unknown>;
+  error?: { code: number };
+}
+async function session(requests: object[], script = server, env: NodeJS.ProcessEnv = { MANGA_UI_META: meta }): Promise<Reply[]> {
+  const p = spawn(process.execPath, [script], { env: { ...process.env, ...env } });
   let out = '';
   p.stdout.on('data', (d: Buffer) => (out += d.toString()));
   p.stdin.end(requests.map((r) => JSON.stringify({ jsonrpc: '2.0', ...r })).join('\n') + '\nnot json\n');
@@ -18,7 +26,6 @@ async function session(requests: object[]): Promise<{ id: number; result?: Recor
     .split('\n')
     .map((l) => JSON.parse(l) as never);
 }
-
 describe('MCP server', () => {
   it('speaks MCP: initialize, list tools, call them, report errors', async () => {
     const res = await session([
@@ -59,5 +66,19 @@ describe('MCP server', () => {
     expect(res.find((r) => r.id === 8)?.error?.code).toBe(-32601);
     expect(res.find((r) => r.id === 9)?.result).toEqual({});
     expect(res.at(-1)?.error?.code).toBe(-32700);
+  });
+  it('finds its own meta.json when installed under a path with a space and non-ASCII letters', async () => {
+    // the package layout: mcp/server.js next to dist/meta.json
+    const dir = mkdtempSync(join(tmpdir(), 'my проект '));
+    try {
+      mkdirSync(join(dir, 'mcp'));
+      mkdirSync(join(dir, 'dist'));
+      copyFileSync(server, join(dir, 'mcp', 'server.js'));
+      copyFileSync(meta, join(dir, 'dist', 'meta.json'));
+      const res = await session([{ id: 1, method: 'ping' }], join(dir, 'mcp', 'server.js'), { MANGA_UI_META: '' });
+      expect(res[0]?.result).toEqual({});
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

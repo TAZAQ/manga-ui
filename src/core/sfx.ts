@@ -57,7 +57,11 @@ export function paintWord(text: string, style: SfxStyle, ink: string): HTMLCanva
   // a webfont still loading paints a fallback: use it this once, bake for good once the font is in
   const fonts = 'fonts' in document ? document.fonts : undefined;
   if (fonts && !fonts.check(font, text)) void fonts.load(font, text);
-  else baked.set(key, c);
+  else {
+    // ever-new text (a score) would grow this for good; a refill costs one repaint per word
+    if (baked.size >= 64) baked.clear();
+    baked.set(key, c);
+  }
   return c;
 }
 

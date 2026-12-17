@@ -32,12 +32,15 @@ const uid = useId();
 const stars = useTemplateRef<HTMLElement[]>('stars');
 const back = ref<HTMLCanvasElement | null>(null);
 const layer = useBackLayer(back);
-const springs = Array.from({ length: props.max }, (_, i) => new Spring(i < model.value ? 1 : 0, 520, 13));
-const scale = ref(springs.map((s) => s.x));
+const springs: Spring[] = [];
+/** Star `i`'s spring, made the first time it is needed, so stars added by a larger `max` work too. */
+const spring = (i: number): Spring => (springs[i] ??= new Spring(i < model.value ? 1 : 0, 520, 13));
+const stepAll = (dt: number): number[] => Array.from({ length: props.max }, (_, i) => Math.max(0, spring(i).step(dt)));
+const scale = ref(stepAll(0));
 let seq = 0;
 
 const wakeUp = useFrame((dt) => {
-  scale.value = springs.map((s) => Math.max(0, s.step(dt)));
+  scale.value = stepAll(dt);
   return springs.some((s) => !s.settled);
 });
 
@@ -49,8 +52,8 @@ watch(model, (n) => {
   wakeUp();
   for (let i = 0; i < n; i++)
     later(i * 70, () => {
-      const s = springs[i];
-      if (run !== seq || !s) return;
+      const s = spring(i);
+      if (run !== seq) return;
       s.to = 1;
       s.v += 6;
       wakeUp();

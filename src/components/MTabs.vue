@@ -3,7 +3,7 @@
  * Tabs. The raised tab slides to the one you pick, stretching, and lands with wedges and a puff.
  * Follows the WAI-ARIA tabs pattern: arrow keys, Home and End move and select. The default slot is the panel.
  */
-import { onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import { useFrame } from '../core/composables';
 import { at, puff, ticks } from '../core/fx';
 import { Spring } from '../core/spring';
@@ -28,7 +28,8 @@ defineSlots<{
 
 const uid = useId();
 const list = ref<HTMLElement | null>(null);
-const els = useTemplateRef<HTMLButtonElement[]>('els');
+/** The tab at `i`, read from the DOM: a v-for ref array does not keep source order once the tabs change. */
+const tab = (i: number): HTMLElement | undefined => list.value?.querySelectorAll<HTMLElement>('[role=tab]')[i];
 const x = new Spring(0, 300, 22);
 const w = new Spring(0, 300, 22);
 const style = ref({ left: '0px', width: '0px', '--s': '0' });
@@ -36,7 +37,7 @@ let landed = true;
 
 const wakeUp = useFrame((dt) => {
   style.value = { left: `${String(x.step(dt))}px`, width: `${String(w.step(dt))}px`, '--s': String(Math.min(0.5, Math.abs(x.v) / 2500)) };
-  const el = els.value?.[model.value];
+  const el = tab(model.value);
   if (!landed && Math.abs(x.x - x.to) < 2 && el) {
     landed = true;
     const c = at(el);
@@ -47,7 +48,7 @@ const wakeUp = useFrame((dt) => {
 });
 
 function target(snap: boolean): void {
-  const el = els.value?.[model.value];
+  const el = tab(model.value);
   if (!el) return;
   x.to = el.offsetLeft;
   w.to = el.offsetWidth;
@@ -82,7 +83,7 @@ function key(e: KeyboardEvent): void {
   // the model still reads the old value until the parent re-renders, so keep the index
   const i = next % n;
   model.value = i;
-  els.value?.[i]?.focus();
+  tab(i)?.focus();
 }
 </script>
 
@@ -94,7 +95,6 @@ function key(e: KeyboardEvent): void {
         v-for="(t, i) in props.tabs"
         :id="`${uid}-t${String(i)}`"
         :key="t"
-        ref="els"
         class="tab"
         type="button"
         role="tab"

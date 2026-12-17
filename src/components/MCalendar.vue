@@ -42,9 +42,9 @@ const f = computed(() => ({ month: fmt({ month: 'long', year: 'numeric' }), full
 const name = (kind: 'month' | 'full' | 'short' | 'long', day: string): string => f.value[kind].format(parse(day));
 const dayId = (day: string): string => `${uid}-${day}`;
 
-const now = today();
+const now = ref(today());
 /** The day keyboard focus sits on; its month is the one shown. */
-const active = ref(clampDate(parse(model.value) ? model.value : now, props.min, props.max));
+const active = ref(clampDate(parse(model.value) ? model.value : now.value, props.min, props.max));
 watch(model, (v) => {
   if (parse(v)) active.value = v;
 });
@@ -61,7 +61,7 @@ const intoWeek = (d: string): number => ((parse(d)?.getUTCDay() ?? 0) - first.va
 
 /** Everything a day cell shows, in one place (a range picker adds its own states here). */
 function cell(day: string): { out: boolean; picked: boolean; today: boolean; blocked: boolean } {
-  return { out: day.slice(0, 7) !== month.value, picked: day === model.value, today: day === now, blocked: blocked(day) };
+  return { out: day.slice(0, 7) !== month.value, picked: day === model.value, today: day === now.value, blocked: blocked(day) };
 }
 
 const pop = new Spring(1, 420, 11);
@@ -72,6 +72,12 @@ const wakeUp = useFrame((dt) => {
 });
 
 function focusActive(): void {
+  // a page left open past midnight: today moves on, and the active day with it while it still sat on today
+  const t = today();
+  if (t !== now.value) {
+    if (active.value === now.value) active.value = clampDate(t, props.min, props.max);
+    now.value = t;
+  }
   void nextTick(() => document.getElementById(dayId(active.value))?.focus());
 }
 

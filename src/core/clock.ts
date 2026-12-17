@@ -39,13 +39,30 @@ export function later(ms: number, fn: () => void): void {
   start();
 }
 
-/** Step the world by `dt` seconds. */
+/**
+ * Step the world by `dt` seconds. A frame callback or timer that throws is reported and dropped, never rethrown:
+ * a throw out of here would leave the loop dead and stop every animation on the page.
+ */
 export function advance(dt: number): void {
   now += dt;
   const due = timers.filter((q) => q.at <= now).sort((a, b) => a.at - b.at);
   if (due.length) timers = timers.filter((q) => q.at > now);
-  for (const q of due) q.fn();
-  for (const fn of active) if (!fn(dt)) active.delete(fn);
+  for (const q of due) {
+    try {
+      q.fn();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  for (const fn of active) {
+    let busy = false;
+    try {
+      busy = fn(dt);
+    } catch (e) {
+      console.error(e);
+    }
+    if (!busy) active.delete(fn);
+  }
 }
 
 function loop(ms: number): void {

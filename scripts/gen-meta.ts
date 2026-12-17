@@ -6,9 +6,10 @@
  * Usage: node scripts/gen-meta.ts [--dist]   (--dist also copies meta.json into dist/)
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createChecker } from 'vue-component-meta';
 
-const root = new URL('..', import.meta.url).pathname;
+const root = `${join(import.meta.dirname, '..')}/`;
 const pkg = JSON.parse(readFileSync(`${root}package.json`, 'utf8')) as { version: string; homepage: string };
 const SITE = pkg.homepage;
 const checker = createChecker(`${root}tsconfig.json`, { schema: false });

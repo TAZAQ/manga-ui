@@ -60,6 +60,29 @@ describe('clock', () => {
     advance(0.016);
     expect(n).toBe(4);
   });
+  it('drops a frame callback or timer that throws and keeps everything else running', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    let frames = 0;
+    let timers = 0;
+    const broken = (): boolean => {
+      throw new Error('broken effect');
+    };
+    wake(broken);
+    wake(() => ++frames < 3);
+    later(0, () => {
+      throw new Error('broken timer');
+    });
+    later(0, () => timers++);
+    // a throw out of advance() would leave the rAF loop dead for the whole page
+    expect(() => {
+      advance(0.016);
+    }).not.toThrow();
+    advance(0.016);
+    advance(0.016);
+    expect([frames, timers]).toEqual([3, 1]);
+    expect(error).toHaveBeenCalledTimes(2);
+    error.mockRestore();
+  });
   it('reports busy while something is pending', () => {
     run(3);
     expect(clock.busy).toBe(false);
@@ -160,6 +183,11 @@ describe('effects', () => {
   it('bakes each word once', () => {
     expect(paintWord('ドン!', 'solid', '#000')).toBe(paintWord('ドン!', 'solid', '#000'));
     expect(paintWord('ドン!', 'solid', '#000')).not.toBe(paintWord('ドン!', 'hollow', '#000'));
+  });
+  it('keeps a bounded number of baked words, so ever-new text (a score) does not grow memory', () => {
+    const first = paintWord('+0', 'solid', '#000');
+    for (let i = 1; i <= 200; i++) paintWord(`+${String(i)}`, 'solid', '#000');
+    expect(paintWord('+0', 'solid', '#000')).not.toBe(first);
   });
   it('does not keep a word baked while its webfont is still loading', () => {
     let ready = false;

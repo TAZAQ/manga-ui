@@ -3,7 +3,7 @@
  * A radio group. The picked dot springs in with a fan of wedges, two puffs and a hollow ポン.
  * Native radios in a fieldset underneath: arrow keys, forms and screen readers work as usual.
  */
-import { ref, useId, useTemplateRef, watch } from 'vue';
+import { ref, useId, watch } from 'vue';
 import { useFrame } from '../core/composables';
 import { at, puff, ticks } from '../core/fx';
 import { sfx } from '../core/sfx';
@@ -35,7 +35,7 @@ const props = withDefaults(
 const model = defineModel<string>({ default: '' });
 
 const uid = useId();
-const dots = useTemplateRef<HTMLElement[]>('dots');
+const group = ref<HTMLFieldSetElement | null>(null);
 const springs = new Map<string, Spring>();
 const scale = ref<Record<string, number>>({});
 const spring = (v: string): Spring => {
@@ -59,7 +59,8 @@ watch(model, (v) => {
   spring(v).to = 1;
   wakeUp();
   const i = props.options.findIndex((o) => o.value === v);
-  const el = dots.value?.[i];
+  // from the DOM: a v-for ref array does not keep source order once the options change
+  const el = group.value?.querySelectorAll<HTMLElement>('.ring')[i];
   if (!el) return;
   const c = at(el);
   ticks(c.x, c.y, { n: 5, r: 15, len: 10, dir: -Math.PI / 2, fan: 0.5 });
@@ -70,11 +71,11 @@ watch(model, (v) => {
 </script>
 
 <template>
-  <fieldset class="m-control m-radio" :disabled="props.disabled">
+  <fieldset ref="group" class="m-control m-radio" :disabled="props.disabled">
     <legend v-if="props.label">{{ props.label }}</legend>
     <label v-for="o in props.options" :key="o.value" class="opt" :class="{ disabled: props.disabled || o.disabled }">
       <input v-model="model" class="m-sr" type="radio" :name="props.name ?? uid" :value="o.value" :disabled="o.disabled" />
-      <span ref="dots" class="ring" aria-hidden="true"><span class="dot" :style="{ '--s': scale[o.value] ?? 0 }" /></span>
+      <span class="ring" aria-hidden="true"><span class="dot" :style="{ '--s': scale[o.value] ?? 0 }" /></span>
       <span>{{ o.label }}</span>
     </label>
   </fieldset>

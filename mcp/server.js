@@ -3,13 +3,14 @@
 // Zero dependencies: MCP over stdio is newline-delimited JSON-RPC 2.0. Data comes from meta.json, generated from the
 // component sources by scripts/gen-meta.ts. Run: npx -p vue-manga-ui vue-manga-ui-mcp
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 /** @typedef {{ name: string, type: string, description: string, default?: string, required?: boolean }} Item */
 /** @typedef {{ name: string, tag: string, slug: string, description: string, props: Item[], events: Item[], slots: Item[], exposed: Item[], demo: string }} Component */
 /** @typedef {{ name: string, version: string, site: string, tokens: { name: string, value: string, dark?: string }[], components: Component[] }} Meta */
 
-const candidates = [process.env['MANGA_UI_META'], new URL('../dist/meta.json', import.meta.url).pathname, new URL('../docs/public/meta.json', import.meta.url).pathname];
+const candidates = [process.env['MANGA_UI_META'], join(import.meta.dirname, '..', 'dist', 'meta.json'), join(import.meta.dirname, '..', 'docs', 'public', 'meta.json')];
 const metaPath = candidates.find((p) => p && existsSync(p));
 if (!metaPath) {
   console.error('vue-manga-ui-mcp: meta.json not found; run `npm run docs:gen` (repo) or reinstall the package');

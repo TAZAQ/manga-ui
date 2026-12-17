@@ -105,6 +105,19 @@ describe('value controls', () => {
     expect(w.findAll('.dot').map((d) => d.attributes('style'))).toEqual(['--s: 0;', '--s: 1;', '--s: 0;']);
     w.unmount();
   });
+  it('MRadio aims its effects at the picked option after the options change', async () => {
+    const w = mount(MRadio, { ...attach, props: { options: [{ value: 'b', label: 'B' }], modelValue: 'b' } });
+    await w.setProps({ options: [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }] });
+    const measured: Element[] = [];
+    const spy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      measured.push(this);
+      return new DOMRect();
+    });
+    await w.setProps({ modelValue: 'a' });
+    spy.mockRestore();
+    expect(measured.filter((el) => el.classList.contains('ring')).map((el) => el.closest('label')?.textContent.trim())).toEqual(['A']);
+    w.unmount();
+  });
   it('MSlider maps the value onto the rail and slashes on release', async () => {
     const w = mount(MSlider, { ...attach, props: { min: 0, max: 200, unit: '%', label: 'Vol', modelValue: 50, 'onUpdate:modelValue': (v: number) => w.setProps({ modelValue: v }) } });
     expect(w.get('output').text()).toBe('50%');
@@ -273,6 +286,23 @@ describe('value controls', () => {
       document.documentElement.lang = '';
     }
   });
+  it('MCalendar moves today on when a page left open passes midnight', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 17, 23, 59));
+      const w = mount(MCalendar, attach);
+      const current = (): string => w.get('[aria-current=date]').attributes('id')?.slice(-10) ?? '';
+      expect(current()).toBe('2026-12-17');
+      vi.setSystemTime(new Date(2026, 11, 18, 0, 1));
+      (w.vm as unknown as { focus: () => void }).focus();
+      await nextTick();
+      expect(current()).toBe('2026-12-18');
+      expect(document.activeElement?.id.slice(-10)).toBe('2026-12-18');
+      w.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it('MDate passes locale and labels on and flies the sheet in on a spring', async () => {
     const w = mount(MDate, { ...attach, props: { locale: 'ru', pickerLabel: 'Выбрать дату', prevLabel: 'Назад', modelValue: '2026-06-15' } });
     const sheet = w.get('[role="dialog"]');
@@ -311,6 +341,14 @@ describe('value controls', () => {
     expect(w.findAll('.full').every((p) => p.attributes('style')?.includes('scale(1)'))).toBe(true);
     w.unmount();
   });
+  it('MRating fills stars added by a larger max', async () => {
+    const w = mount(MRating, { ...attach, props: { max: 3, modelValue: 0, 'onUpdate:modelValue': (v: number) => w.setProps({ modelValue: v }) } });
+    await w.setProps({ max: 5 });
+    await w.findAll('input')[4]?.setValue(true);
+    await run(1.5);
+    expect(w.findAll('.full').map((p) => p.attributes('style'))).toEqual(Array(5).fill('transform: scale(1);'));
+    w.unmount();
+  });
 });
 
 describe('MTabs', () => {
@@ -338,6 +376,14 @@ describe('MTabs', () => {
     expect(tabs()).toEqual(['false/-1', 'false/-1', 'true/0']);
     await w.findAll('[role=tab]')[0]?.trigger('click');
     expect(w.get('[role=tabpanel]').text()).toBe('Panel One');
+    w.unmount();
+  });
+  it('keys and the raised tab follow a tab list that changes', async () => {
+    const w = mount(MTabs, { ...attach, props: { tabs: ['B', 'C'], modelValue: 0, 'onUpdate:modelValue': (v: number) => w.setProps({ modelValue: v }) } });
+    // a tab inserted first: Vue appends its ref, so a ref array no longer matches the tab order
+    await w.setProps({ tabs: ['A', 'B', 'C'] });
+    await w.get('[role=tablist]').trigger('keydown', { key: 'End' });
+    expect(document.activeElement?.textContent.trim()).toBe('C');
     w.unmount();
   });
 });
