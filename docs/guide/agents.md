@@ -1,3 +1,8 @@
+---
+title: MCP Server and Vue Component Docs for Coding Agents
+description: Connect your coding agent to Manga UI with the MCP server, a reusable skill, llms.txt, and component metadata with Vue examples.
+---
+
 # For agents
 
 This kit is written agent-first: everything an agent needs is generated from the component sources and published in machine-readable form.

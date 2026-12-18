@@ -1,3 +1,8 @@
+---
+title: Theme Vue Components with CSS Variables
+description: Customize Manga UI colors, shadows, typography, and canvas effects with CSS variables and set up dark mode in a Vue 3 app.
+---
+
 # Theming
 
 Every color and size is a CSS variable with the `--m-` prefix. Defaults are declared with `:where(:root)`, so any value you set on `:root` wins without `!important`.

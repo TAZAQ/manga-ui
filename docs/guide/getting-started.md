@@ -1,3 +1,8 @@
+---
+title: Getting Started with Animated Vue 3 Components
+description: Install vue-manga-ui, load its styles, register the Vue 3 plugin or import individual components, and try your first animated controls.
+---
+
 # Getting started
 
 ## Install

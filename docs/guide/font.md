@@ -1,3 +1,8 @@
+---
+title: M Udar Display Font for Latin and Cyrillic
+description: Preview the M Udar display font and learn how to use it for Vue controls and canvas lettering in Manga UI.
+---
+
 # The M Udar font
 
 *M Udar* (Russian for "a hit") is the kit's own display face: heavy, slanted 12°, square ends, sharp corners. It covers Latin and Cyrillic capitals, digits and the punctuation sound effects need. The kit draws it from stroke skeletons, so every letter shares one stroke width and one angle.

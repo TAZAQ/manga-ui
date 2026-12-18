@@ -1,8 +1,47 @@
 import { expect, test } from '@playwright/test';
-import { openComponent } from './helpers.ts';
+import { openComponent, SLUGS } from './helpers.ts';
 
 // headless Chromium hides scrollbars by default, which would hide this bug
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } });
+
+test('the sitemap and static HTML agree on each public page', async ({ request, page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'the build output is shared across browsers');
+  const site = 'https://tazaq.github.io/manga-ui/';
+  const paths = ['', 'guide/getting-started', 'guide/theming', 'guide/font', 'guide/effects', 'guide/agents', ...SLUGS.map((slug) => `components/${slug}`)];
+  const sitemap = await request.get('sitemap.xml');
+  expect(sitemap.ok()).toBe(true);
+  const urls = await page.evaluate((xml) => [...new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('loc')].map((loc) => loc.textContent), await sitemap.text());
+  expect(urls.sort()).toEqual(paths.map((path) => site + path).sort());
+  const descriptions = new Set<string>();
+  const titles = new Set<string>();
+  for (const path of paths) {
+    const response = await request.get(path || './');
+    expect(response.ok(), path).toBe(true);
+    const tags = await page.evaluate((html) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const og = (property: string): string | null | undefined => doc.querySelector(`meta[property="og:${property}"]`)?.getAttribute('content');
+      return {
+        title: doc.title,
+        description: doc.querySelector('meta[name=description]')?.getAttribute('content') ?? '',
+        canonical: doc.querySelector('link[rel=canonical]')?.getAttribute('href'),
+        og: [og('url'), og('title'), og('description'), og('image')],
+      };
+    }, await response.text());
+    expect(tags.canonical, path).toBe(site + path);
+    expect(tags.og, path).toEqual([tags.canonical, tags.title, tags.description, site + 'og.png']);
+    expect(tags.description, path).toBeTruthy();
+    descriptions.add(tags.description);
+    titles.add(tags.title);
+  }
+  expect(descriptions.size).toBe(paths.length);
+  expect(titles.size).toBe(paths.length);
+  expect((await request.get('og.png')).headers()['content-type']).toContain('image/png');
+
+  await openComponent(page, 'button');
+  await page.locator('.VPSidebar a[href="/manga-ui/components/modal"]').click();
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', site + 'components/modal');
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', await page.title());
+});
 
 test('modal: only the tall form has a scrollbar, and the page keeps its layout', async ({ page, isMobile }) => {
   test.skip(isMobile, 'phones use overlay scrollbars');

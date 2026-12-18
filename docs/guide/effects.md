@@ -1,3 +1,8 @@
+---
+title: Canvas Effects and Spring Animations for Vue 3
+description: Add manga lettering, impact bursts, smoke, and speed lines to Vue components with the Manga UI effects engine and shared animation clock.
+---
+
 <script setup>
 import Playground from './EffectsPlayground.vue';
 </script>

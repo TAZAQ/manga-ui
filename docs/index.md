@@ -1,5 +1,13 @@
 ---
 layout: home
+title: Animated Vue 3 Components
+head:
+  - - meta
+    - name: google-site-verification
+      content: "24hPB1NkNzBp9PoZwJfA13PZkNu7AXA6IZrSvXKjIww"
+  - - meta
+    - name: yandex-verification
+      content: "8a5481f05955353f"
 hero:
   name: MANGA UI
   text: UI that hits back.

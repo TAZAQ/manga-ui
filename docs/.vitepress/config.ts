@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type DefaultTheme } from 'vitepress';
+import { defineConfig, type DefaultTheme, type HeadConfig } from 'vitepress';
 
 // written by scripts/gen-meta.ts (npm run docs:gen), so the sidebar always lists every component
-const meta = JSON.parse(readFileSync(new URL('../public/meta.json', import.meta.url), 'utf8')) as { components: { name: string; slug: string }[] };
+const meta = JSON.parse(readFileSync(new URL('../public/meta.json', import.meta.url), 'utf8')) as { site: string; components: { name: string; slug: string }[] };
+const site = new URL(meta.site);
 
 /** Components that are mainly a part of another one are listed under it. */
 const PARENT: Partial<Record<string, string>> = { MCalendar: 'MDate', MDialog: 'MModal' };
@@ -17,14 +18,34 @@ function componentTree(): DefaultTheme.SidebarItem[] {
 }
 
 export default defineConfig({
-  base: '/manga-ui/',
+  base: site.pathname,
   title: 'Manga UI',
   description: 'Vue 3 controls that react like anime: springs, impact bursts and manga sound-effect lettering.',
   // follows the system until the reader flips the switch in the nav; their choice is remembered
   appearance: true,
   cleanUrls: true,
+  sitemap: { hostname: site.href },
+  transformPageData(page, { siteConfig }) {
+    if (page.relativePath === '404.md') return;
+    const url = new URL(page.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, ''), site).href;
+    const { title, description } = siteConfig.site;
+    // VitePress updates frontmatter tags on client-side navigation too.
+    const head = (page.frontmatter['head'] as HeadConfig[] | undefined) ?? [];
+    head.push(
+      ['link', { rel: 'canonical', href: url }],
+      ['meta', { property: 'og:url', content: url }],
+      ['meta', { property: 'og:title', content: `${page.title} | ${title}` }],
+      ['meta', { property: 'og:description', content: page.description || description }],
+    );
+    page.frontmatter['head'] = head;
+  },
   lastUpdated: true,
   head: [
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Manga UI' }],
+    ['meta', { property: 'og:image', content: new URL('og.png', site).href }],
+    ['meta', { property: 'og:image:alt', content: 'Manga UI lettering beside a pink and gold manga impact burst' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
     ['link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap' }],
